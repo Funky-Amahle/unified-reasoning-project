@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Problem</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --bg-color: #0A1628;
+            --bg-secondary: #0F2040;
+            --primary-color: #1E6FBF;
+            --accent1: #0EA5E9;
+            --accent2: #38BDF8;
+            --accent3: #7DD3FC;
+            --text-color: #F0F6FF;
+            --text-secondary: #94B8D8;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--body-font), sans-serif;
+            font-size: var(--body-base-size);
+            color: var(--text-color);
+            background: var(--bg-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 1280px;
+            height: 720px;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: row;
+            background: var(--bg-color);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* LEFT CONTENT PANEL */
+        .content-half {
+            width: 50%;
+            height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 3.5rem 3rem 3.5rem 3.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Subtle left panel background texture */
+        .content-half::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.04) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .top-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.7);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--accent1);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .top-label::before {
+            content: '';
+            display: inline-block;
+            width: 24px;
+            height: 2px;
+            background: var(--accent1);
+            border-radius: 2px;
+        }
+
+        .slide-title {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            font-weight: 800;
+            color: var(--text-color);
+            line-height: 1.05;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .slide-title span {
+            color: var(--accent1);
+        }
+
+        .framing-text {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.82);
+            color: var(--text-secondary);
+            line-height: 1.55;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+            max-width: 420px;
+        }
+
+        /* Pain Point Cards */
+        .pain-points {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pain-card {
+            background: rgba(15, 32, 64, 0.85);
+            border: 1px solid rgba(14, 165, 233, 0.15);
+            border-left: 3px solid var(--accent1);
+            border-radius: 10px;
+            padding: 0.9rem 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.03);
+            transition: border-color 0.2s;
+        }
+
+        .pain-card:nth-child(2) {
+            border-left-color: var(--accent2);
+        }
+
+        .pain-card:nth-child(3) {
+            border-left-color: var(--accent3);
+        }
+
+        .pain-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: rgba(14, 165, 233, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--accent1);
+            font-size: 1.1rem;
+        }
+
+        .pain-card:nth-child(2) .pain-icon {
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--accent2);
+        }
+
+        .pain-card:nth-child(3) .pain-icon {
+            background: rgba(125, 211, 252, 0.12);
+            color: var(--accent3);
+        }
+
+        .pain-body {
+            flex: 1;
+        }
+
+        .pain-stat {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 1.05);
+            font-weight: 700;
+            color: var(--accent1);
+            margin-bottom: 0.15rem;
+            line-height: 1.2;
+        }
+
+        .pain-card:nth-child(2) .pain-stat {
+            color: var(--accent2);
+        }
+
+        .pain-card:nth-child(3) .pain-stat {
+            color: var(--accent3);
+        }
+
+        .pain-desc {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.75);
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* RIGHT IMAGE PANEL */
+        .image-side {
+            width: 50%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-side img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Left-edge gradient overlay for blending */
+        .image-side::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 35%;
+            height: 100%;
+            background: linear-gradient(to right, var(--bg-color) 0%, rgba(10, 22, 40, 0.6) 60%, transparent 100%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Bottom overlay for source attribution */
+        .image-side::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to top, rgba(10, 22, 40, 0.75) 0%, transparent 100%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .image-badge {
+            position: absolute;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 10;
+            background: rgba(10, 22, 40, 0.75);
+            border: 1px solid rgba(14, 165, 233, 0.25);
+            border-radius: 8px;
+            padding: 0.5rem 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .image-badge i {
+            color: var(--accent1);
+            font-size: 0.85rem;
+        }
+
+        .image-badge span {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.62);
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+        }
+
+        /* Decorative accent bar at top of left panel */
+        .accent-bar-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 40%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent1), transparent);
+            z-index: 20;
+        }
+
+        /* Subtle glow circle decoration */
+        .glow-circle {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.06) 0%, transparent 70%);
+            bottom: -80px;
+            left: -60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Accent bar top -->
+<div class="accent-bar-top"></div>
+<!-- Glow decoration -->
+<div class="glow-circle"></div>
+<!-- LEFT: Content Panel -->
+<div class="content-half">
+<p class="top-label">The Challenge</p>
+<h1 class="slide-title">The <span>Problem</span></h1>
+<p class="framing-text">
+            Researchers, students, and professionals lose hours manually searching, reading, and synthesizing information — while existing AI tools hallucinate facts and fail to reason across sources.
+        </p>
+<div class="pain-points">
+<!-- Pain Point 1 -->
+<div class="pain-card">
+<div class="pain-icon">
+<i class="fas fa-clock"></i>
+</div>
+<div class="pain-body">
+<p class="pain-stat">2.5 hrs/day wasted on manual search</p>
+<p class="pain-desc">Knowledge workers spend over 30% of their workday hunting for information — McKinsey, 2023</p>
+</div>
+</div>
+<!-- Pain Point 2 -->
+<div class="pain-card">
+<div class="pain-icon">
+<i class="fas fa-exclamation-triangle"></i>
+</div>
+<div class="pain-body">
+<p class="pain-stat">60% of AI content contains factual errors</p>
+<p class="pain-desc">AI-generated content without grounding produces unreliable, uncited outputs — Stanford HAI, 2025</p>
+</div>
+</div>
+<!-- Pain Point 3 -->
+<div class="pain-card">
+<div class="pain-icon">
+<i class="fas fa-layer-group"></i>
+</div>
+<div class="pain-body">
+<p class="pain-stat">Multi-source synthesis is the #1 pain point</p>
+<p class="pain-desc">No existing tool can reason across multiple sources simultaneously — ResearchGate survey, 2025</p>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT: Image Panel -->
+<div class="image-side">
+<img alt="Futuristic Research Workspace" src="https://aicertswpcdn.blob.core.windows.net/newsportal/2025/11/futuristic-research-workspace.jpg"/>
+<div class="image-badge">
+<i class="fas fa-brain"></i>
+<span>Information Overload</span>
+</div>
+</div>
+</div>
+</body>
+</html>

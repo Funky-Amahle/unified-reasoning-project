@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            --bg-color: #0A1628;
+            --bg-secondary: #0F2040;
+            --primary-color: #1E6FBF;
+            --accent1: #0EA5E9;
+            --accent2: #38BDF8;
+            --accent3: #7DD3FC;
+            --ink-primary: #F0F6FF;
+            --ink-secondary: #94B8D8;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --text-color: #F0F6FF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--body-font), sans-serif;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            width: 1280px;
+            height: 720px;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        /* Hero background image */
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+        }
+
+        /* Dark overlay */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(5, 15, 35, 0.55);
+            z-index: 2;
+        }
+
+        /* Angled navy overlay on left */
+        .angled-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 68%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 22, 40, 0.97) 0%, rgba(15, 32, 64, 0.93) 100%);
+            transform: skewX(-12deg) translateX(-8%);
+            z-index: 3;
+            border-right: 6px solid var(--accent1);
+            box-shadow: 4px 0 40px rgba(14, 165, 233, 0.25);
+        }
+
+        /* Subtle grid pattern */
+        .grid-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 65%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(14, 165, 233, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(14, 165, 233, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        /* Glow orb decoration */
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .glow-orb-1 {
+            width: 300px;
+            height: 300px;
+            top: -80px;
+            left: 80px;
+            background: rgba(14, 165, 233, 0.12);
+        }
+
+        .glow-orb-2 {
+            width: 200px;
+            height: 200px;
+            bottom: 40px;
+            left: 200px;
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        /* Badge top-right */
+        .watermark {
+            position: absolute;
+            top: 28px;
+            right: 36px;
+            z-index: 10;
+            font-family: var(--heading-font), sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--accent2);
+            border: 1.5px solid var(--accent1);
+            padding: 6px 14px;
+            border-radius: 4px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: rgba(10, 22, 40, 0.7);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Main content wrapper */
+        .content-wrapper {
+            position: relative;
+            z-index: 6;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            padding-left: 72px;
+            padding-right: 520px;
+            padding-top: 0;
+            padding-bottom: 40px;
+            color: var(--ink-primary);
+        }
+
+        /* Year/track tag */
+        .year-tag {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--accent1), var(--primary-color));
+            color: white;
+            padding: 6px 18px;
+            font-family: var(--heading-font), sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            transform: skewX(-12deg);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            width: fit-content;
+            box-shadow: 0 4px 20px rgba(14, 165, 233, 0.35);
+        }
+
+        .year-tag span {
+            display: block;
+            transform: skewX(12deg);
+        }
+
+        /* Main title */
+        h1.cover-title {
+            font-family: var(--heading-font), sans-serif;
+            font-weight: 800;
+            font-size: var(--heading-base-size);
+            line-height: 1.0;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            letter-spacing: -1px;
+            color: var(--ink-primary);
+            text-shadow: 0 0 40px rgba(14, 165, 233, 0.3), 2px 2px 8px rgba(0,0,0,0.5);
+        }
+
+        h1.cover-title .title-accent {
+            color: var(--accent1);
+            display: block;
+            font-size: calc(var(--heading-base-size) * 0.42);
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            text-shadow: 0 0 20px rgba(14, 165, 233, 0.5);
+        }
+
+        /* Subtitle */
+        h2.cover-subtitle {
+            font-family: var(--heading-font), sans-serif;
+            font-weight: 500;
+            font-size: calc(var(--heading-base-size) * 0.48);
+            color: var(--accent3);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            letter-spacing: 0.08em;
+        }
+
+        /* Description box */
+        .description-box {
+            border-left: 3px solid var(--accent1);
+            padding-left: 18px;
+            margin-top: 4px;
+            margin-bottom: 28px;
+        }
+
+        .description-box p {
+            font-family: var(--body-font), sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--ink-secondary);
+            max-width: 480px;
+        }
+
+        /* Icon badges */
+        .icon-badges {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .icon-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(14, 165, 233, 0.1);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-family: var(--heading-font), sans-serif;
+            font-weight: 600;
+            font-size: 0.82rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--ink-primary);
+            backdrop-filter: blur(6px);
+        }
+
+        .icon-badge i {
+            font-size: 0.95rem;
+            color: var(--accent1);
+        }
+
+        /* Footer bar */
+        .footer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            z-index: 8;
+            display: flex;
+        }
+
+        .footer-seg-1 { flex: 3; background: var(--accent1); }
+        .footer-seg-2 { flex: 1; background: var(--accent2); opacity: 0.7; }
+        .footer-seg-3 { flex: 1; background: var(--primary-color); }
+        .footer-seg-4 { flex: 5; background: linear-gradient(90deg, var(--primary-color), transparent); }
+
+        /* Decorative dot grid bottom-left */
+        .dot-grid {
+            position: absolute;
+            bottom: 30px;
+            left: 60px;
+            width: 120px;
+            height: 60px;
+            background-image: radial-gradient(rgba(14, 165, 233, 0.2) 1px, transparent 1px);
+            background-size: 10px 10px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* Accent line top */
+        .accent-top-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 40%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent1), transparent);
+            z-index: 9;
+        }
+
+        /* Right side decorative circuit lines */
+        .circuit-deco {
+            position: absolute;
+            right: 60px;
+            bottom: 80px;
+            z-index: 5;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .circuit-deco svg {
+            width: 180px;
+            height: 120px;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Background image -->
+<div class="hero-bg">
+<img alt="Blue Futuristic AI Background" src="https://img.pikbest.com/backgrounds/20250219/blue-futuristic-technology-ai-background-with-digital_11539898.jpg!bwr800"/>
+</div>
+<!-- Overlays -->
+<div class="overlay"></div>
+<div class="angled-overlay"></div>
+<div class="grid-pattern"></div>
+<!-- Glow orbs -->
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+<!-- Top accent line -->
+<div class="accent-top-line"></div>
+<!-- Dot grid decoration -->
+<div class="dot-grid"></div>
+<!-- Circuit decoration -->
+<div class="circuit-deco">
+<svg fill="none" viewbox="0 0 180 120" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#0EA5E9" stroke-width="1.5" x1="0" x2="60" y1="20" y2="20"></line>
+<line stroke="#0EA5E9" stroke-width="1.5" x1="60" x2="60" y1="20" y2="60"></line>
+<line stroke="#0EA5E9" stroke-width="1.5" x1="60" x2="120" y1="60" y2="60"></line>
+<line stroke="#0EA5E9" stroke-width="1.5" x1="120" x2="120" y1="60" y2="100"></line>
+<line stroke="#0EA5E9" stroke-width="1.5" x1="120" x2="180" y1="100" y2="100"></line>
+<circle cx="60" cy="20" fill="#0EA5E9" r="4"></circle>
+<circle cx="60" cy="60" fill="#38BDF8" r="4"></circle>
+<circle cx="120" cy="60" fill="#0EA5E9" r="4"></circle>
+<circle cx="120" cy="100" fill="#38BDF8" r="4"></circle>
+<line stroke="#38BDF8" stroke-width="1" x1="20" x2="20" y1="0" y2="40"></line>
+<line stroke="#38BDF8" stroke-width="1" x1="20" x2="80" y1="40" y2="40"></line>
+<circle cx="20" cy="40" fill="#38BDF8" r="3"></circle>
+</svg>
+</div>
+<!-- Badge top-right -->
+<div class="watermark">Hackathon 2026</div>
+<!-- Main content -->
+<div class="content-wrapper">
+<div class="year-tag">
+<span>Agents League 2026</span>
+</div>
+<h1 class="cover-title">
+<span class="title-accent">Introducing</span>
+                ResearchMind
+            </h1>
+<h2 class="cover-subtitle">Multi-Agent AI Research Assistant</h2>
+<div class="description-box">
+<p>Autonomously searches, synthesizes &amp; cites — powered by Microsoft Foundry + Foundry IQ.</p>
+</div>
+<div class="icon-badges">
+<div class="icon-badge">
+<i class="fas fa-brain"></i>
+<span>Reasoning Agents</span>
+</div>
+<div class="icon-badge">
+<i class="fab fa-microsoft"></i>
+<span>Microsoft Foundry</span>
+</div>
+<div class="icon-badge">
+<i class="fas fa-calendar-alt"></i>
+<span>June 4–14, 2026</span>
+</div>
+</div>
+</div>
+<!-- Footer bar -->
+<div class="footer-bar">
+<div class="footer-seg-1"></div>
+<div class="footer-seg-2"></div>
+<div class="footer-seg-3"></div>
+<div class="footer-seg-4"></div>
+</div>
+</div>
+</body>
+</html>

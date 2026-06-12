@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Flow Matching vs DDPM</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --bg-color: #0D0D1A;
+            --bg-secondary: #13132A;
+            --primary-color: #6D28D9;
+            --accent1: #8B5CF6;
+            --accent2: #A78BFA;
+            --accent3: #C4B5FD;
+            --text-color: #F5F0FF;
+            --text-secondary: #A89BC2;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--body-font), sans-serif;
+            font-size: var(--body-base-size);
+            color: var(--text-color);
+            background: var(--bg-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: row;
+            background: var(--bg-color);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Left: Image Section */
+        .image-section {
+            width: 42%;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .image-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-overlay-gradient {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, var(--bg-color));
+            z-index: 2;
+        }
+
+        .image-overlay-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to top, var(--bg-color), transparent);
+            z-index: 2;
+        }
+
+        .image-badge {
+            position: absolute;
+            bottom: 24px;
+            left: 20px;
+            z-index: 5;
+            background: rgba(13, 13, 26, 0.85);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 8px;
+            padding: 8px 14px;
+            backdrop-filter: blur(8px);
+        }
+
+        .image-badge p {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.6);
+            color: var(--accent2);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        /* Right: Content Section */
+        .content-section {
+            flex: 1;
+            padding: 44px 52px 36px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+            gap: 0;
+        }
+
+        /* Header */
+        .section-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.7);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent1);
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent1);
+            padding-left: 12px;
+            font-weight: 600;
+        }
+
+        .main-title {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            font-weight: 800;
+            line-height: 1.05;
+            color: var(--text-color);
+            margin-bottom: 6px;
+        }
+
+        .main-title .vs-text {
+            color: var(--accent1);
+        }
+
+        .subtitle {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.8);
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            font-weight: 400;
+        }
+
+        /* Concept Blocks */
+        .concept-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .concept-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 16px 20px;
+            border-left: 4px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .concept-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .concept-card.ddpm {
+            border-left-color: #6366F1;
+        }
+
+        .concept-card.flow {
+            border-left-color: var(--accent1);
+        }
+
+        .concept-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .concept-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+
+        .concept-card.ddpm .concept-icon {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818CF8;
+        }
+
+        .concept-card.flow .concept-icon {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent1);
+        }
+
+        .concept-name {
+            font-family: var(--heading-font), sans-serif;
+            font-weight: 700;
+            font-size: calc(var(--body-base-size) * 0.9);
+            color: var(--text-color);
+        }
+
+        .concept-card.ddpm .concept-name {
+            color: #A5B4FC;
+        }
+
+        .concept-card.flow .concept-name {
+            color: var(--accent2);
+        }
+
+        .concept-badge {
+            margin-left: auto;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.6);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .concept-card.ddpm .concept-badge {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818CF8;
+        }
+
+        .concept-card.flow .concept-badge {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--accent1);
+        }
+
+        .concept-body {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .concept-stat {
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 1.5);
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .concept-card.ddpm .stat-number {
+            color: #818CF8;
+        }
+
+        .concept-card.flow .stat-number {
+            color: var(--accent1);
+        }
+
+        .stat-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.55);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 2px;
+        }
+
+        .concept-desc {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.75);
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .concept-desc .highlight {
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .formula-tag {
+            display: inline-block;
+            margin-top: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: calc(var(--body-base-size) * 0.62);
+            color: var(--accent3);
+            background: rgba(196, 181, 253, 0.08);
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(196, 181, 253, 0.15);
+        }
+
+        /* Insight Callout */
+        .insight-callout {
+            background: linear-gradient(135deg, rgba(109, 40, 217, 0.2) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            border-radius: 12px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .insight-icon-wrap {
+            width: 44px;
+            height: 44px;
+            background: rgba(139, 92, 246, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--accent1);
+            font-size: 1.1rem;
+        }
+
+        .insight-text {
+            flex: 1;
+        }
+
+        .insight-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.62);
+            color: var(--accent2);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 3px;
+        }
+
+        .insight-body {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.78);
+            color: var(--text-color);
+            line-height: 1.5;
+        }
+
+        .insight-body .speedup {
+            color: var(--accent1);
+            font-weight: 800;
+            font-size: calc(var(--body-base-size) * 0.95);
+        }
+
+        /* Subtle background decoration */
+        .bg-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow-1 {
+            width: 300px;
+            height: 300px;
+            background: rgba(109, 40, 217, 0.08);
+            top: -80px;
+            right: -60px;
+        }
+
+        .bg-glow-2 {
+            width: 200px;
+            height: 200px;
+            background: rgba(139, 92, 246, 0.06);
+            bottom: 20px;
+            right: 100px;
+        }
+
+        /* Accent line at bottom */
+        .accent-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, var(--accent1) 40%, var(--accent2) 60%, transparent 100%);
+            opacity: 0.5;
+        }
+
+        /* Slide number */
+        .slide-number {
+            position: absolute;
+            bottom: 14px;
+            right: 24px;
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.6);
+            color: rgba(168, 155, 194, 0.4);
+            font-weight: 500;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Background glows -->
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+<!-- Left: Image -->
+<div class="image-section">
+<img alt="Diffusion Models Process" src="https://media.licdn.com/dms/image/v2/D5612AQEQl9ghHoUbqw/article-cover_image-shrink_720_1280/B56ZbuMXA.HgAU-/0/1747752945870?e=2147483647&amp;v=beta&amp;t=o5TDq_XfyUIe-_e3D3E-up1LCu2NoXDdO7T74f2BKdA"/>
+<div class="image-overlay-gradient"></div>
+<div class="image-overlay-bottom"></div>
+<div class="image-badge">
+<p>Diffusion Model Paths</p>
+</div>
+</div>
+<!-- Right: Content -->
+<div class="content-section">
+<div>
+<p class="section-label">Training Objective</p>
+<h1 class="main-title">Flow Matching <span class="vs-text">vs</span> DDPM</h1>
+<p class="subtitle">How straight-line ODE paths replaced curved stochastic diffusion</p>
+</div>
+<div class="concept-grid">
+<!-- DDPM Card -->
+<div class="concept-card ddpm">
+<div class="concept-header">
+<div class="concept-icon">
+<i class="fas fa-random"></i>
+</div>
+<span class="concept-name">DDPM — Denoising Diffusion Probabilistic Models</span>
+<span class="concept-badge">Legacy</span>
+</div>
+<div class="concept-body">
+<div class="concept-stat">
+<div class="stat-number">50–1K</div>
+<div class="stat-label">Steps</div>
+</div>
+<p class="concept-desc">
+                        Requires <span class="highlight">50 to 1000 denoising steps</span> per generation. Learns to reverse a stochastic noise process along curved, inefficient paths — computationally expensive and slow at inference time.
+                    </p>
+</div>
+</div>
+<!-- Flow Matching Card -->
+<div class="concept-card flow">
+<div class="concept-header">
+<div class="concept-icon">
+<i class="fas fa-arrow-right"></i>
+</div>
+<span class="concept-name">Flow Matching — Straight-Line ODE Path</span>
+<span class="concept-badge">SOTA 2026</span>
+</div>
+<div class="concept-body">
+<div class="concept-stat">
+<div class="stat-number">4–8</div>
+<div class="stat-label">NFEs</div>
+</div>
+<div>
+<p class="concept-desc">
+                            Trains a velocity field defining a <span class="highlight">straight-line ODE path</span> between data and noise. Requires only 4–8 function evaluations — dramatically faster with equal or better quality.
+                        </p>
+<span class="formula-tag">L_FM(θ) = E[||v_θ(x_t, t) − (x₁ − x₀)||²]</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Insight Callout -->
+<div class="insight-callout">
+<div class="insight-icon-wrap">
+<i class="fas fa-bolt"></i>
+</div>
+<div class="insight-text">
+<p class="insight-label">Key Insight</p>
+<p class="insight-body">
+<span class="speedup">4–8× faster inference</span> — Flow Matching is now the default training objective for Wan 2.1, HunyuanVideo, and most 2026 SOTA video diffusion models (arXiv:2604.15911).
+                </p>
+</div>
+</div>
+<div class="accent-line"></div>
+</div>
+<div class="slide-number">04 / 12</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Research Frontiers 2026</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --bg-color: #0D0D1A;
+            --bg-secondary: #13132A;
+            --primary-color: #6D28D9;
+            --accent1: #8B5CF6;
+            --accent2: #A78BFA;
+            --accent3: #C4B5FD;
+            --text-color: #F5F0FF;
+            --text-secondary: #A89BC2;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--body-font), sans-serif;
+            font-size: var(--body-base-size);
+            color: var(--text-color);
+            background: var(--bg-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-color);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background decorative elements */
+        .bg-glow-1 {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(109,40,217,0.15) 0%, transparent 70%);
+            top: -80px;
+            left: -60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 70%);
+            bottom: 40px;
+            left: 200px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .slide-header {
+            padding: 22px 2.5rem 0;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(139,92,246,0.15);
+            padding-bottom: 14px;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.65);
+            color: var(--accent2);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 4px;
+        }
+
+        .slide-header h1 {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            color: var(--text-color);
+            font-weight: 700;
+            line-height: 1.0;
+        }
+
+        .slide-header h1 span {
+            color: var(--accent1);
+        }
+
+        .header-badge {
+            background: rgba(139,92,246,0.15);
+            border: 1px solid rgba(139,92,246,0.35);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.6);
+            color: var(--accent2);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            padding: 18px 2.5rem 16px;
+            gap: 28px;
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Left Grid Panel */
+        .left-grid-panel {
+            flex: 1.45;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            gap: 12px;
+            height: 100%;
+        }
+
+        .feature-card {
+            background: rgba(19, 19, 42, 0.85);
+            border: 1px solid rgba(139,92,246,0.2);
+            border-radius: 10px;
+            padding: 13px 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3), inset 0 1px 0 rgba(139,92,246,0.08);
+            transition: border-color 0.2s;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(139,92,246,0.45);
+        }
+
+        .feature-icon-box {
+            width: 38px;
+            height: 38px;
+            background: rgba(109,40,217,0.2);
+            border: 1px solid rgba(139,92,246,0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--accent2);
+            font-size: 1rem;
+            box-shadow: 0 0 10px rgba(139,92,246,0.2);
+        }
+
+        .feature-title {
+            font-family: var(--heading-font), sans-serif;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 3px;
+            font-size: calc(var(--body-base-size) * 0.78);
+            line-height: 1.2;
+        }
+
+        .feature-tag {
+            display: inline-block;
+            background: rgba(139,92,246,0.15);
+            border-radius: 4px;
+            padding: 1px 7px;
+            font-size: calc(var(--body-base-size) * 0.55);
+            color: var(--accent3);
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            margin-bottom: 4px;
+        }
+
+        .feature-desc {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.68);
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        /* Right Image Panel */
+        .right-image-panel {
+            flex: 0 0 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .image-container {
+            flex: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(139,92,246,0.25);
+            box-shadow: 0 0 30px rgba(109,40,217,0.2);
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(13,13,26,0.85) 0%, transparent 100%);
+            padding: 1.2rem 1rem 0.9rem;
+        }
+
+        .image-overlay-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.6);
+            color: var(--accent3);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 2px;
+        }
+
+        .image-overlay-title {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.85);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .metrics-card {
+            background: rgba(19,19,42,0.9);
+            border-radius: 10px;
+            padding: 14px 16px;
+            border: 1px solid rgba(139,92,246,0.25);
+            border-left: 3px solid var(--accent1);
+            box-shadow: 0 0 16px rgba(109,40,217,0.15);
+        }
+
+        .metrics-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.6);
+            color: var(--accent2);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-value {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--heading-base-size) * 0.6);
+            font-weight: 700;
+            color: var(--accent1);
+            line-height: 1.0;
+            text-shadow: 0 0 12px rgba(139,92,246,0.5);
+        }
+
+        .metric-desc {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.58);
+            color: var(--text-secondary);
+            margin-top: 2px;
+            line-height: 1.3;
+        }
+
+        /* Accent top bar */
+        .accent-top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 35%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent2), transparent);
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Decorative background glows -->
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+<!-- Top accent bar -->
+<div class="accent-top-bar"></div>
+<!-- Header -->
+<div class="slide-header">
+<div class="header-left">
+<p class="title-label">Video Diffusion · Active Research</p>
+<h1>Research Frontiers <span>2026</span></h1>
+</div>
+<div class="header-badge"><i class="fas fa-flask" style="margin-right:6px;"></i>5 Active Frontiers</div>
+</div>
+<!-- Main Content -->
+<div class="slide-content">
+<!-- Left Panel: 2x3 Feature Grid -->
+<div class="left-grid-panel">
+<div class="features-grid">
+<!-- Card 1: 3D Consistency -->
+<div class="feature-card">
+<div class="feature-icon-box">
+<i class="fas fa-cube"></i>
+</div>
+<div>
+<p class="feature-title">3D Consistency</p>
+<span class="feature-tag">VideoGPA · arXiv:2601.23286</span>
+<p class="feature-desc">Geometry foundation model using DPO preference alignment to enforce 3D-consistent video generation across frames.</p>
+</div>
+</div>
+<!-- Card 2: Mesh Tokenization -->
+<div class="feature-card">
+<div class="feature-icon-box">
+<i class="fas fa-vector-square"></i>
+</div>
+<div>
+<p class="feature-title">Mesh Tokenization</p>
+<span class="feature-tag">arXiv:2606.02000 · Jun 2026</span>
+<p class="feature-desc">DiT architecture with 3D human mesh tokens enabling render-free motion control without explicit rendering pipelines.</p>
+</div>
+</div>
+<!-- Card 3: Motion Transfer -->
+<div class="feature-card">
+<div class="feature-icon-box">
+<i class="fas fa-arrows-alt"></i>
+</div>
+<div>
+<p class="feature-title">Motion Transfer</p>
+<span class="feature-tag">MotionFlow · AAAI 2026</span>
+<p class="feature-desc">Training-free cross-attention motion masks guide motion transfer between videos without fine-tuning the base model.</p>
+</div>
+</div>
+<!-- Card 4: Audio-Visual Generation -->
+<div class="feature-card">
+<div class="feature-icon-box">
+<i class="fas fa-volume-up"></i>
+</div>
+<div>
+<p class="feature-title">Audio-Visual Generation</p>
+<span class="feature-tag">Veo 3 · Google DeepMind</span>
+<p class="feature-desc">Joint audio and video synthesis in a single diffusion pass — ambient sound, dialogue, and music generated natively.</p>
+</div>
+</div>
+<!-- Card 5: Long-Horizon Video -->
+<div class="feature-card">
+<div class="feature-icon-box">
+<i class="fas fa-film"></i>
+</div>
+<div>
+<p class="feature-title">Long-Horizon Video</p>
+<span class="feature-tag">arXiv:2602.01801</span>
+<p class="feature-desc">Temporal cache compression for autoregressive video diffusion enables coherent generation over extended durations.</p>
+</div>
+</div>
+<!-- Card 6: Open Challenges -->
+<div class="feature-card">
+<div class="feature-icon-box">
+<i class="fas fa-lightbulb"></i>
+</div>
+<div>
+<p class="feature-title">Open Challenges</p>
+<span class="feature-tag">Next Frontier</span>
+<p class="feature-desc">Physics grounding, causal reasoning, and real-time inference remain key unsolved problems driving 2026 research.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Panel: Image & Metrics -->
+<div class="right-image-panel">
+<div class="image-container">
+<img alt="Glowing Neural Network" src="https://i.fbcd.co/products/resized/resized-750-500/34a1c02a9c1b2644b5532fa7d1162b48d047697e0920186b9ef2a5adf3167198.jpg"/>
+<div class="image-overlay">
+<p class="image-overlay-label">Cutting-Edge AI Research</p>
+<p class="image-overlay-title">Neural Architecture Frontiers</p>
+</div>
+</div>
+<div class="metrics-card">
+<p class="metrics-label"><i class="fas fa-chart-line" style="margin-right:5px;"></i>Research Snapshot</p>
+<div class="metrics-grid">
+<div class="metric-item">
+<p class="metric-value">5</p>
+<p class="metric-desc">Active Research Frontiers</p>
+</div>
+<div class="metric-item">
+<p class="metric-value">2026</p>
+<p class="metric-desc">arXiv &amp; AAAI Publications</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

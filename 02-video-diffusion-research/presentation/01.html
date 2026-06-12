@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            --bg-color: #0D0D1A;
+            --primary-color: #6D28D9;
+            --text-color: #F5F0FF;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --accent1: #8B5CF6;
+            --accent2: #A78BFA;
+            --accent3: #C4B5FD;
+            --ink-secondary: #A89BC2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--body-font), sans-serif;
+            background-color: var(--bg-color);
+            overflow: hidden;
+            width: 1280px;
+            height: 720px;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--primary-color);
+        }
+
+        /* Background layers */
+        .bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .bg-overlay-1 {
+            background-color: #0D0D1A;
+            opacity: 0.85;
+            clip-path: polygon(0 0, 100% 0, 100% 80%, 0% 100%);
+        }
+
+        .bg-overlay-2 {
+            background-color: #13132A;
+            opacity: 0.7;
+            clip-path: polygon(55% 0, 100% 0, 100% 100%, 38% 100%);
+        }
+
+        .bg-glow-1 {
+            position: absolute;
+            top: -80px;
+            left: -80px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(109, 40, 217, 0.35) 0%, transparent 70%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            bottom: -60px;
+            right: 200px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .bg-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(139, 92, 246, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Code snippet decoration */
+        .code-snippet {
+            position: absolute;
+            right: 60px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Courier New', monospace;
+            color: rgba(167, 139, 250, 0.12);
+            font-size: 1.05rem;
+            text-align: left;
+            pointer-events: none;
+            z-index: 5;
+            line-height: 1.8;
+            letter-spacing: 0.02em;
+        }
+
+        .code-snippet .kw { color: rgba(196, 181, 253, 0.18); }
+        .code-snippet .fn { color: rgba(139, 92, 246, 0.22); }
+        .code-snippet .cm { color: rgba(167, 139, 250, 0.1); }
+
+        /* Content wrapper */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            padding: 0 72px;
+            color: var(--text-color);
+            max-width: 700px;
+        }
+
+        .accent-line {
+            width: 80px;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent1), var(--accent2));
+            border-radius: 3px;
+            margin-bottom: 28px;
+            box-shadow: 0 0 16px rgba(139, 92, 246, 0.6);
+        }
+
+        .eyebrow {
+            font-family: var(--heading-font), sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--accent2);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .eyebrow::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent1);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.8);
+        }
+
+        h1 {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            line-height: 1.05;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            margin: 0 0 8px 0;
+            color: #F5F0FF;
+            text-shadow: 0 0 40px rgba(139, 92, 246, 0.3);
+        }
+
+        h1 .outline {
+            color: transparent;
+            -webkit-text-stroke: 2px var(--accent2);
+        }
+
+        .subtitle {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--heading-base-size) * 0.65);
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent3);
+            margin-bottom: 36px;
+            border-left: 4px solid var(--accent1);
+            padding-left: 16px;
+        }
+
+        /* Meta info bar */
+        .meta-info {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(109, 40, 217, 0.18);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--accent3);
+            letter-spacing: 0.04em;
+            box-shadow: 0 0 12px rgba(109, 40, 217, 0.15);
+        }
+
+        .meta-item i {
+            color: var(--accent1);
+            font-size: 0.95rem;
+        }
+
+        /* Bottom accent bar */
+        .footer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--accent1) 40%, var(--accent2) 70%, transparent 100%);
+            z-index: 20;
+            box-shadow: 0 -2px 20px rgba(109, 40, 217, 0.4);
+        }
+
+        /* Year mark */
+        .year-mark {
+            position: absolute;
+            top: 36px;
+            right: 60px;
+            font-family: var(--heading-font), sans-serif;
+            font-size: 0.8rem;
+            color: rgba(167, 139, 250, 0.45);
+            z-index: 10;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        /* Hosted by */
+        .hosted-by {
+            position: absolute;
+            bottom: 24px;
+            right: 60px;
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.78rem;
+            color: rgba(167, 139, 250, 0.4);
+            z-index: 10;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        /* Decorative corner element */
+        .corner-deco {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 320px;
+            height: 320px;
+            border-bottom-left-radius: 100%;
+            border: 1px solid rgba(139, 92, 246, 0.08);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .corner-deco-2 {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            border-bottom-left-radius: 100%;
+            border: 1px solid rgba(139, 92, 246, 0.12);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        /* Scanline subtle overlay */
+        .scanlines {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 3px,
+                rgba(0,0,0,0.04) 3px,
+                rgba(0,0,0,0.04) 4px
+            );
+            z-index: 6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Background layers -->
+<div class="bg-layer bg-overlay-1"></div>
+<div class="bg-layer bg-overlay-2"></div>
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+<div class="bg-grid"></div>
+<div class="scanlines"></div>
+<!-- Decorative circles -->
+<div class="corner-deco"></div>
+<div class="corner-deco-2"></div>
+<!-- Code snippet decoration -->
+<div class="code-snippet">
+<p><span class="cm"># Forward diffusion process</span></p>
+<p><span class="kw">def</span> <span class="fn">q_sample</span>(x0, t, noise):</p>
+<p>  αt = sqrt_alphas_cumprod[t]</p>
+<p>  σt = sqrt_one_minus_alphas[t]</p>
+<p>  <span class="kw">return</span> αt * x0 + σt * noise</p>
+<p></p>
+<p><span class="cm"># Video latent denoising (DiT)</span></p>
+<p><span class="kw">class</span> <span class="fn">VideoDiT</span>(nn.Module):</p>
+<p>  V ∈ ℝ<sup>F×H×W×3</sup></p>
+<p>  z = VideoVAE.encode(V)</p>
+<p>  <span class="cm"># 64× token reduction</span></p>
+<p>  ε_θ = transformer(z, t, c)</p>
+<p></p>
+<p><span class="cm"># Flow Matching velocity field</span></p>
+<p>v_θ(zt, t) → ∂zt/∂t</p>
+</div>
+<!-- Year mark -->
+<div class="year-mark">arXiv · 2026</div>
+<!-- Main content -->
+<div class="content-wrapper">
+<div class="eyebrow">Deep-Dive Research Presentation</div>
+<div class="accent-line"></div>
+<h1>Video<br/><span class="outline">Diffusion</span><br/>Models</h1>
+<p class="subtitle">State of the Art in 2026</p>
+<div class="meta-info">
+<div class="meta-item">
+<i class="fas fa-layer-group"></i>
+                    Architecture Evolution
+                </div>
+<div class="meta-item">
+<i class="fas fa-weight-hanging"></i>
+                    Open-Weight Models
+                </div>
+<div class="meta-item">
+<i class="fas fa-bolt"></i>
+                    Flow Matching + DiT
+                </div>
+</div>
+</div>
+<!-- Hosted by -->
+<div class="hosted-by">Source: arXiv Research</div>
+<!-- Footer bar -->
+<div class="footer-bar"></div>
+</div>
+</body>
+</html>

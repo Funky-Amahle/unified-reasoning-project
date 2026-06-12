@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>3D Attention Mechanisms</title>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --bg-color: #0D0D1A;
+            --bg-secondary: #13132A;
+            --primary-color: #6D28D9;
+            --accent1: #8B5CF6;
+            --accent2: #A78BFA;
+            --accent3: #C4B5FD;
+            --text-color: #F5F0FF;
+            --text-secondary: #A89BC2;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--body-font), sans-serif;
+            font-size: var(--body-base-size);
+            color: var(--text-color);
+            background: var(--bg-color);
+            overflow: hidden;
+            width: 1280px;
+            height: 720px;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background decorative elements */
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(139, 92, 246, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-glow-left {
+            position: absolute;
+            top: -120px;
+            left: -120px;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(109, 40, 217, 0.18) 0%, transparent 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-glow-right {
+            position: absolute;
+            bottom: -100px;
+            right: -80px;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Top accent bar */
+        .top-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent2), transparent);
+            z-index: 2;
+        }
+
+        /* Slide number badge */
+        .slide-badge {
+            position: absolute;
+            top: 22px;
+            right: 3rem;
+            font-family: var(--heading-font), sans-serif;
+            font-size: 0.8rem;
+            color: var(--accent2);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            opacity: 0.7;
+            z-index: 3;
+        }
+
+        /* Header */
+        .slide-header {
+            padding: 2rem 3rem 0.5rem;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-eyebrow {
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.78rem;
+            color: var(--accent2);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+            opacity: 0.85;
+        }
+
+        .slide-header h1 {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            color: var(--text-color);
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+        }
+
+        .slide-header h1 span.accent {
+            color: var(--accent2);
+        }
+
+        .header-underline {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent1), var(--accent3));
+            border-radius: 2px;
+            margin-top: 0.6rem;
+        }
+
+        /* Content area */
+        .slide-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 3rem 1.8rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Card grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, auto);
+            gap: 1.1rem;
+            width: 100%;
+            align-content: center;
+        }
+
+        .card-item {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem 1.4rem;
+            border-radius: 0.9rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .card-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            border-radius: 0.9rem 0.9rem 0 0;
+            opacity: 0.7;
+        }
+
+        .card-item.card-1::before { background: linear-gradient(90deg, #EF4444, #F97316); }
+        .card-item.card-2::before { background: linear-gradient(90deg, #3B82F6, #06B6D4); }
+        .card-item.card-3::before { background: linear-gradient(90deg, #8B5CF6, #A78BFA); }
+        .card-item.card-4::before { background: linear-gradient(90deg, #10B981, #34D399); }
+
+        .icon-circle {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        .card-1 .icon-circle { background: rgba(239, 68, 68, 0.18); }
+        .card-2 .icon-circle { background: rgba(59, 130, 246, 0.18); }
+        .card-3 .icon-circle { background: rgba(139, 92, 246, 0.22); }
+        .card-4 .icon-circle { background: rgba(16, 185, 129, 0.18); }
+
+        .icon-circle i {
+            font-size: 1.2rem;
+        }
+
+        .card-1 .icon-circle i { color: #F87171; }
+        .card-2 .icon-circle i { color: #60A5FA; }
+        .card-3 .icon-circle i { color: var(--accent2); }
+        .card-4 .icon-circle i { color: #34D399; }
+
+        .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .card-title-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-family: var(--heading-font), sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-color);
+            line-height: 1.2;
+        }
+
+        .complexity-badge {
+            font-family: 'Courier New', monospace;
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 0.18rem 0.55rem;
+            border-radius: 0.3rem;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        .card-1 .complexity-badge { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .card-2 .complexity-badge { background: rgba(59, 130, 246, 0.15); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .card-3 .complexity-badge { background: rgba(139, 92, 246, 0.15); color: var(--accent3); border: 1px solid rgba(139, 92, 246, 0.3); }
+        .card-4 .complexity-badge { background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        .card-desc {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .card-desc strong {
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        .card-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+            opacity: 0.8;
+        }
+
+        .card-tag i {
+            font-size: 0.65rem;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Background layers -->
+<div class="bg-grid"></div>
+<div class="bg-glow-left"></div>
+<div class="bg-glow-right"></div>
+<div class="top-accent"></div>
+<div class="slide-badge">Video Diffusion · Slide 05</div>
+<!-- Header -->
+<div class="slide-header">
+<div class="header-eyebrow">Architecture Deep-Dive</div>
+<h1>3D <span class="accent">Attention</span> Mechanisms</h1>
+<div class="header-underline"></div>
+</div>
+<!-- Content -->
+<div class="slide-content">
+<div class="card-grid">
+<!-- Card 1: Full 3D Attention -->
+<div class="card-item card-1">
+<div class="icon-circle">
+<i class="fas fa-cube"></i>
+</div>
+<div class="card-body">
+<div class="card-title-row">
+<span class="card-title">Full 3D Attention</span>
+<span class="complexity-badge">O((F×H×W)²)</span>
+</div>
+<div class="card-desc">
+                            Attends across all <strong>frames, height, and width</strong> simultaneously — maximum expressiveness and temporal coherence, but quadratic cost makes it <strong>infeasible for long videos</strong> at high resolution.
+                        </div>
+<div class="card-tag"><i class="fas fa-exclamation-triangle"></i> Memory-prohibitive beyond short clips</div>
+</div>
+</div>
+<!-- Card 2: Factorized Spatial-Temporal -->
+<div class="card-item card-2">
+<div class="icon-circle">
+<i class="fas fa-layer-group"></i>
+</div>
+<div class="card-body">
+<div class="card-title-row">
+<span class="card-title">Factorized Spatial-Temporal</span>
+<span class="complexity-badge">O(F·(H×W)² + (H×W)·F²)</span>
+</div>
+<div class="card-desc">
+                            Decouples <strong>spatial attention</strong> (per-frame) from <strong>temporal attention</strong> (across frames) in separate passes — significantly reduces cost while preserving motion modeling.
+                        </div>
+<div class="card-tag"><i class="fas fa-check-circle"></i> Used by AnimateDiff &amp; ModelScope</div>
+</div>
+</div>
+<!-- Card 3: VMonarch Structured -->
+<div class="card-item card-3">
+<div class="icon-circle">
+<i class="fas fa-project-diagram"></i>
+</div>
+<div class="card-body">
+<div class="card-title-row">
+<span class="card-title">VMonarch Structured</span>
+<span class="complexity-badge">Near-Linear</span>
+</div>
+<div class="card-desc">
+                            Combines <strong>local window attention</strong> with <strong>global stride patterns</strong> — achieves near-linear complexity while maintaining quality competitive with full 3D attention. CVPR 2026 breakthrough.
+                        </div>
+<div class="card-tag"><i class="fas fa-award"></i> CVPR 2026 · State-of-the-art efficiency</div>
+</div>
+</div>
+<!-- Card 4: Flash Attention -->
+<div class="card-item card-4">
+<div class="icon-circle">
+<i class="fas fa-bolt"></i>
+</div>
+<div class="card-body">
+<div class="card-title-row">
+<span class="card-title">Flash Attention</span>
+<span class="complexity-badge">Kernel-Fused I/O</span>
+</div>
+<div class="card-desc">
+                            Hardware-aware <strong>memory-efficient kernel fusion</strong> — reduces HBM reads/writes by tiling QKV blocks, enabling <strong>larger batch sizes</strong> and longer sequences without changing theoretical complexity.
+                        </div>
+<div class="card-tag"><i class="fas fa-microchip"></i> Orthogonal optimization for all attention types</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

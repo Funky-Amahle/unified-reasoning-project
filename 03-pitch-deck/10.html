@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Join the Research Revolution</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --bg-color: #0A1628;
+            --bg-secondary: #0F2040;
+            --primary-color: #1E6FBF;
+            --accent1: #0EA5E9;
+            --accent2: #38BDF8;
+            --accent3: #7DD3FC;
+            --text-color: #F0F6FF;
+            --text-secondary: #94B8D8;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--body-font), sans-serif;
+            font-size: var(--body-base-size);
+            color: var(--text-color);
+            background: var(--bg-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: row;
+            background: var(--bg-color);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* LEFT PANEL */
+        .content-half {
+            width: 52%;
+            height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 3rem 3rem 2.5rem 3.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Decorative top-left glow */
+        .content-half::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: -60px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(14,165,233,0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .eyebrow {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.7);
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent1);
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .eyebrow::before {
+            content: '';
+            display: inline-block;
+            width: 28px;
+            height: 2px;
+            background: var(--accent1);
+            border-radius: 2px;
+        }
+
+        .main-title {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            font-weight: 800;
+            color: var(--text-color);
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .main-title span {
+            color: var(--accent1);
+        }
+
+        .tagline {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.82);
+            color: var(--text-secondary);
+            line-height: 1.55;
+            margin-bottom: 1.6rem;
+            max-width: 480px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* CTA Cards */
+        .cta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-card {
+            background: rgba(14, 165, 233, 0.07);
+            border: 1px solid rgba(14, 165, 233, 0.22);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: background 0.2s;
+        }
+
+        .cta-card:hover {
+            background: rgba(14, 165, 233, 0.13);
+        }
+
+        .cta-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1rem;
+        }
+
+        .cta-icon.yellow { background: rgba(251, 191, 36, 0.15); color: #FBBF24; }
+        .cta-icon.blue   { background: rgba(14, 165, 233, 0.18); color: var(--accent1); }
+        .cta-icon.green  { background: rgba(52, 211, 153, 0.15); color: #34D399; }
+        .cta-icon.purple { background: rgba(167, 139, 250, 0.15); color: #A78BFA; }
+
+        .cta-label {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.78);
+            font-weight: 700;
+            color: var(--text-color);
+            line-height: 1.2;
+        }
+
+        .cta-sub {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.62);
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
+
+        /* Bottom info bar */
+        .info-bar {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 0.7rem 1rem;
+            background: rgba(30, 111, 191, 0.1);
+            border: 1px solid rgba(30, 111, 191, 0.25);
+            border-radius: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-item i {
+            color: var(--accent2);
+            font-size: 0.85rem;
+        }
+
+        .info-item span {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.62);
+            color: var(--text-secondary);
+        }
+
+        .info-item .info-link {
+            color: var(--accent2);
+            font-weight: 600;
+        }
+
+        .info-divider {
+            width: 1px;
+            height: 20px;
+            background: rgba(148, 184, 216, 0.2);
+        }
+
+        /* RIGHT PANEL — IMAGE */
+        .image-side {
+            width: 48%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-side img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Gradient overlay on image left edge for blending */
+        .image-side::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 120px;
+            height: 100%;
+            background: linear-gradient(to right, var(--bg-color), transparent);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Image overlay badge */
+        .image-badge {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(10, 22, 40, 0.82);
+            border: 1px solid rgba(14, 165, 233, 0.35);
+            border-radius: 12px;
+            padding: 0.75rem 1.1rem;
+            z-index: 5;
+            backdrop-filter: blur(8px);
+        }
+
+        .badge-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.6);
+            color: var(--accent2);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 2px;
+        }
+
+        .badge-value {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.85);
+            color: var(--text-color);
+            font-weight: 700;
+        }
+
+        /* Decorative bottom accent bar */
+        .bottom-accent {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 45%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent1), transparent);
+            z-index: 20;
+        }
+
+        /* Decorative right glow on image */
+        .image-glow {
+            position: absolute;
+            bottom: -40px;
+            right: -40px;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* Slide number */
+        .slide-number {
+            position: absolute;
+            bottom: 1rem;
+            right: 1.5rem;
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.58);
+            color: rgba(148, 184, 216, 0.4);
+            z-index: 20;
+        }
+
+        /* Built-on badge top right */
+        .built-on-badge {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(10, 22, 40, 0.75);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 8px;
+            padding: 0.4rem 0.75rem;
+            z-index: 15;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            backdrop-filter: blur(6px);
+        }
+
+        .built-on-badge i {
+            color: var(--accent1);
+            font-size: 0.75rem;
+        }
+
+        .built-on-badge span {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.58);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- LEFT CONTENT PANEL -->
+<div class="content-half">
+<p class="eyebrow">Agents League Hackathon 2026</p>
+<h1 class="main-title">Join the<br/><span>Research</span><br/>Revolution</h1>
+<p class="tagline">
+            ResearchMind transforms hours of manual research into seconds of intelligent, cited, validated output — built on Microsoft Foundry with Foundry IQ.
+        </p>
+<!-- 4 CTA Cards -->
+<div class="cta-grid">
+<div class="cta-card">
+<div class="cta-icon yellow"><i class="fas fa-star"></i></div>
+<div>
+<div class="cta-label">Star on GitHub</div>
+<div class="cta-sub">Public repo · README · Demo video</div>
+</div>
+</div>
+<div class="cta-card">
+<div class="cta-icon blue"><i class="fab fa-discord"></i></div>
+<div>
+<div class="cta-label">Vote on Discord</div>
+<div class="cta-sub">aka.ms/agentsleague/discord</div>
+</div>
+</div>
+<div class="cta-card">
+<div class="cta-icon green"><i class="fas fa-play-circle"></i></div>
+<div>
+<div class="cta-label">Watch the Demo</div>
+<div class="cta-sub">Full walkthrough video included</div>
+</div>
+</div>
+<div class="cta-card">
+<div class="cta-icon purple"><i class="fas fa-rocket"></i></div>
+<div>
+<div class="cta-label">Try ResearchMind</div>
+<div class="cta-sub">Future of AI-powered knowledge work</div>
+</div>
+</div>
+</div>
+<!-- Info Bar -->
+<div class="info-bar">
+<div class="info-item">
+<i class="fab fa-discord"></i>
+<span><span class="info-link">aka.ms/agentsleague/discord</span></span>
+</div>
+<div class="info-divider"></div>
+<div class="info-item">
+<i class="fas fa-calendar-alt"></i>
+<span>Deadline: <span class="info-link">June 14, 2026</span></span>
+</div>
+<div class="info-divider"></div>
+<div class="info-item">
+<i class="fas fa-microchip"></i>
+<span>Powered by <span class="info-link">Foundry IQ</span></span>
+</div>
+</div>
+</div>
+<!-- RIGHT IMAGE PANEL -->
+<div class="image-side">
+<img alt="Multi-Agent AI Systems" src="https://media.licdn.com/dms/image/v2/D5612AQEktL98m0fQJQ/article-cover_image-shrink_720_1280/B56ZWoxOQSGQAI-/0/1742293233031?e=2147483647&amp;v=beta&amp;t=DzSpfAfmWzv_bHICprQd_ZfJHIvaB0Mcy6ZYPZOmnso"/>
+<div class="image-glow"></div>
+<!-- Image overlay badge -->
+<div class="image-badge">
+<div class="badge-label">Built With</div>
+<div class="badge-value">Microsoft Foundry</div>
+</div>
+</div>
+<!-- Decorative bottom accent -->
+<div class="bottom-accent"></div>
+<!-- Built-on badge -->
+<div class="built-on-badge">
+<i class="fas fa-shield-alt"></i>
+<span>Microsoft IQ · Foundry IQ</span>
+</div>
+<!-- Slide number -->
+<div class="slide-number">10 / 10</div>
+</div>
+</body>
+</html>

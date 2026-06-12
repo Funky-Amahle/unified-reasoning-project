@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Introducing ResearchMind</title>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --bg-color: #0A1628;
+            --bg-secondary: #0F2040;
+            --primary-color: #1E6FBF;
+            --accent1: #0EA5E9;
+            --accent2: #38BDF8;
+            --accent3: #7DD3FC;
+            --text-color: #F0F6FF;
+            --text-secondary: #94B8D8;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+        }
+
+        body {
+            font-family: var(--body-font), sans-serif;
+            font-size: var(--body-base-size);
+            color: var(--text-color);
+            background: var(--bg-color);
+            overflow: hidden;
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background decorative layers */
+        .bg-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-layer::before {
+            content: '';
+            position: absolute;
+            top: -120px;
+            right: -80px;
+            width: 500px;
+            height: 500px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.08) 0%, transparent 70%);
+        }
+
+        .bg-layer::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            left: -60px;
+            width: 400px;
+            height: 400px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(30, 111, 191, 0.1) 0%, transparent 70%);
+        }
+
+        /* Circuit pattern overlay */
+        .circuit-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.04;
+            background-image:
+                linear-gradient(rgba(14, 165, 233, 0.8) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(14, 165, 233, 0.8) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* Top accent bar */
+        .top-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent1), var(--accent2), transparent);
+            z-index: 2;
+        }
+
+        /* Left accent bar */
+        .left-accent {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 4px;
+            height: 120px;
+            background: linear-gradient(180deg, var(--accent1), transparent);
+            z-index: 2;
+        }
+
+        /* Slide header */
+        .slide-header {
+            padding: 1.6rem 3rem 0.5rem;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 3;
+        }
+
+        .header-eyebrow {
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent1);
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-eyebrow::before {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 2px;
+            background: var(--accent1);
+        }
+
+        .slide-header h1 {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            font-weight: 700;
+            color: var(--text-color);
+            line-height: 1.1;
+        }
+
+        .slide-header h1 span {
+            color: var(--accent1);
+        }
+
+        .header-underline {
+            margin-top: 0.6rem;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent1), var(--accent2));
+            border-radius: 2px;
+        }
+
+        /* Subtitle */
+        .slide-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+            font-style: italic;
+        }
+
+        /* Slide content */
+        .slide-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.6rem 2.5rem 1.4rem;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* Card grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, auto);
+            gap: 0.9rem;
+            width: 100%;
+            align-content: center;
+            align-items: start;
+        }
+
+        .card-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            padding: 1.1rem 1.2rem;
+            border-radius: 0.75rem;
+            background: rgba(14, 165, 233, 0.05);
+            border: 1px solid rgba(14, 165, 233, 0.15);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .card-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent1), transparent);
+            border-radius: 3px 0 0 3px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.6rem;
+            width: 100%;
+        }
+
+        .icon-circle {
+            width: 2.6rem;
+            height: 2.6rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 12px rgba(14, 165, 233, 0.3);
+        }
+
+        .icon-circle i {
+            font-size: 1.05rem;
+            color: white;
+        }
+
+        .agent-badge {
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent2);
+            background: rgba(14, 165, 233, 0.12);
+            border: 1px solid rgba(14, 165, 233, 0.25);
+            padding: 0.15rem 0.5rem;
+            border-radius: 20px;
+        }
+
+        .card-title {
+            font-family: var(--heading-font), sans-serif;
+            font-size: 1.0rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 0.4rem;
+            line-height: 1.2;
+        }
+
+        .card-desc {
+            font-size: 0.82rem;
+            line-height: 1.45;
+            color: var(--text-secondary);
+        }
+
+        /* Bottom footer bar */
+        .slide-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 36px;
+            background: rgba(15, 32, 64, 0.8);
+            border-top: 1px solid rgba(14, 165, 233, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 3rem;
+            z-index: 4;
+        }
+
+        .footer-text {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.08em;
+            opacity: 0.7;
+        }
+
+        .footer-dots {
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+        }
+
+        .footer-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(14, 165, 233, 0.3);
+        }
+
+        .footer-dot.active {
+            background: var(--accent1);
+            box-shadow: 0 0 6px rgba(14, 165, 233, 0.6);
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Background layers -->
+<div class="bg-layer"></div>
+<div class="circuit-overlay"></div>
+<div class="top-accent"></div>
+<div class="left-accent"></div>
+<!-- Header -->
+<div class="slide-header">
+<div class="header-eyebrow">Multi-Agent Pipeline</div>
+<h1>Introducing <span>ResearchMind</span></h1>
+<div class="header-underline"></div>
+<div class="slide-subtitle">6 specialized agents orchestrated by Microsoft Foundry Agent Service</div>
+</div>
+<!-- Content: 3x2 Agent Card Grid -->
+<div class="slide-content">
+<div class="card-grid">
+<!-- Card 1: Query Agent -->
+<div class="card-item">
+<div class="card-header">
+<div class="icon-circle">
+<i class="fas fa-search"></i>
+</div>
+<span class="agent-badge">Agent 01</span>
+</div>
+<div class="card-title">Query Agent</div>
+<div class="card-desc">Interprets user intent and decomposes complex research questions into structured, actionable sub-queries for downstream agents.</div>
+</div>
+<!-- Card 2: Search Agent -->
+<div class="card-item">
+<div class="card-header">
+<div class="icon-circle">
+<i class="fas fa-globe"></i>
+</div>
+<span class="agent-badge">Agent 02</span>
+</div>
+<div class="card-title">Search Agent</div>
+<div class="card-desc">Autonomously queries multiple sources using Foundry IQ grounding to retrieve relevant, factually anchored information.</div>
+</div>
+<!-- Card 3: Reader Agent -->
+<div class="card-item">
+<div class="card-header">
+<div class="icon-circle">
+<i class="fas fa-book-open"></i>
+</div>
+<span class="agent-badge">Agent 03</span>
+</div>
+<div class="card-title">Reader Agent</div>
+<div class="card-desc">Extracts and filters the most relevant content from retrieved documents, discarding noise and low-confidence passages.</div>
+</div>
+<!-- Card 4: Synthesis Agent -->
+<div class="card-item">
+<div class="card-header">
+<div class="icon-circle">
+<i class="fas fa-layer-group"></i>
+</div>
+<span class="agent-badge">Agent 04</span>
+</div>
+<div class="card-title">Synthesis Agent</div>
+<div class="card-desc">Combines findings from multiple sources into coherent, structured research summaries with clear logical flow.</div>
+</div>
+<!-- Card 5: Citation Agent -->
+<div class="card-item">
+<div class="card-header">
+<div class="icon-circle">
+<i class="fas fa-quote-right"></i>
+</div>
+<span class="agent-badge">Agent 05</span>
+</div>
+<div class="card-title">Citation Agent</div>
+<div class="card-desc">Validates sources and formats references for every claim, ensuring full traceability and eliminating unsupported assertions.</div>
+</div>
+<!-- Card 6: Critic Agent -->
+<div class="card-item">
+<div class="card-header">
+<div class="icon-circle">
+<i class="fas fa-shield-alt"></i>
+</div>
+<span class="agent-badge">Agent 06</span>
+</div>
+<div class="card-title">Critic Agent</div>
+<div class="card-desc">Reviews final output for accuracy, logical gaps, and hallucination risks before delivering the validated research report.</div>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<div class="slide-footer">
+<span class="footer-text">Agents League Hackathon 2026 · Reasoning Agents Track · Microsoft Foundry</span>
+<div class="footer-dots">
+<div class="footer-dot"></div>
+<div class="footer-dot"></div>
+<div class="footer-dot active"></div>
+<div class="footer-dot"></div>
+<div class="footer-dot"></div>
+</div>
+</div>
+</div>
+</body>
+</html>

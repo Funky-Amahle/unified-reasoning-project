@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Core Architecture: From U-Net to DiT</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --bg-color: #0D0D1A;
+            --bg-secondary: #13132A;
+            --primary-color: #6D28D9;
+            --accent1: #8B5CF6;
+            --accent2: #A78BFA;
+            --accent3: #C4B5FD;
+            --text-color: #F5F0FF;
+            --text-secondary: #A89BC2;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--body-font), sans-serif;
+            font-size: var(--body-base-size);
+            color: var(--text-color);
+            background: var(--bg-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-color);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background decorative elements */
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(139, 92, 246, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow-left {
+            position: absolute;
+            top: -80px;
+            left: -80px;
+            width: 320px;
+            height: 320px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(109, 40, 217, 0.18) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow-right {
+            position: absolute;
+            bottom: -60px;
+            right: -60px;
+            width: 280px;
+            height: 280px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(167, 139, 250, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .slide-header {
+            padding: 1.6rem 3rem 0;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .slide-header h1 {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            color: var(--text-color);
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .slide-header h1 span.accent {
+            color: var(--accent2);
+        }
+
+        .header-tag {
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--accent1);
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            padding: 0.3rem 0.85rem;
+            border-radius: 20px;
+            margin-bottom: 0.3rem;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            padding: 1.4rem 2.5rem 1.6rem;
+            gap: 1.4rem;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+            align-items: stretch;
+        }
+
+        /* Arrow connectors */
+        .arrow-connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 28px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .arrow-connector i {
+            color: var(--accent1);
+            font-size: 1.4rem;
+            opacity: 0.5;
+        }
+
+        /* Evolution cards */
+        .evolution-card {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            border-radius: 14px;
+            padding: 1.2rem 1.3rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .evolution-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 14px 14px 0 0;
+        }
+
+        .card-gen1::before { background: linear-gradient(90deg, #6B7280, #9CA3AF); }
+        .card-gen2::before { background: linear-gradient(90deg, var(--primary-color), var(--accent1)); }
+        .card-gen3::before {
+            background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+            box-shadow: 0 0 12px rgba(167, 139, 250, 0.6);
+        }
+
+        .card-gen3 {
+            border-color: rgba(167, 139, 250, 0.35);
+            box-shadow: 0 0 24px rgba(139, 92, 246, 0.15), inset 0 0 40px rgba(109, 40, 217, 0.04);
+        }
+
+        .era-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.85rem;
+        }
+
+        .gen-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .card-gen1 .gen-label { color: #9CA3AF; }
+        .card-gen2 .gen-label { color: var(--accent1); }
+        .card-gen3 .gen-label { color: var(--accent2); text-shadow: 0 0 8px rgba(167, 139, 250, 0.5); }
+
+        .era-period {
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.62rem;
+            padding: 0.18rem 0.55rem;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .card-icon-row {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .tech-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .card-gen1 .tech-icon {
+            background: rgba(156, 163, 175, 0.1);
+            color: #9CA3AF;
+            border: 1px solid rgba(156, 163, 175, 0.2);
+        }
+
+        .card-gen2 .tech-icon {
+            background: rgba(109, 40, 217, 0.15);
+            color: var(--accent1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .card-gen3 .tech-icon {
+            background: rgba(167, 139, 250, 0.15);
+            color: var(--accent2);
+            border: 1px solid rgba(167, 139, 250, 0.4);
+            box-shadow: 0 0 10px rgba(167, 139, 250, 0.2);
+        }
+
+        .tech-title {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--heading-base-size) * 0.52);
+            font-weight: 700;
+            color: var(--text-color);
+            line-height: 1.15;
+        }
+
+        .tech-subtitle {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.68);
+            color: var(--text-secondary);
+            margin-top: 0.15rem;
+        }
+
+        .mechanism-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 0.6rem 0.8rem;
+            margin-bottom: 0.6rem;
+            border-left: 3px solid transparent;
+        }
+
+        .card-gen1 .mechanism-box { border-left-color: #6B7280; }
+        .card-gen2 .mechanism-box { border-left-color: var(--primary-color); }
+        .card-gen3 .mechanism-box { border-left-color: var(--accent2); }
+
+        .mech-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-secondary);
+            margin-bottom: 0.2rem;
+        }
+
+        .mech-value {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.72);
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.65);
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--heading-base-size) * 0.48);
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .card-gen3 .metric-value {
+            color: var(--accent2);
+            text-shadow: 0 0 8px rgba(167, 139, 250, 0.4);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            margin-top: 0.3rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .card-gen1 .progress-fill { background: linear-gradient(90deg, #6B7280, #9CA3AF); }
+        .card-gen2 .progress-fill { background: linear-gradient(90deg, var(--primary-color), var(--accent1)); }
+        .card-gen3 .progress-fill {
+            background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+            box-shadow: 0 0 6px rgba(167, 139, 250, 0.5);
+        }
+
+        .feature-list {
+            margin-top: auto;
+            padding-top: 0.7rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.68);
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+            line-height: 1.4;
+        }
+
+        .feature-item i {
+            margin-right: 0.45rem;
+            margin-top: 0.2rem;
+            font-size: 0.55rem;
+            flex-shrink: 0;
+        }
+
+        .card-gen1 .feature-item i { color: #6B7280; }
+        .card-gen2 .feature-item i { color: var(--accent1); }
+        .card-gen3 .feature-item i { color: var(--accent2); }
+
+        .model-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.22rem 0.55rem;
+            border-radius: 5px;
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.6rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            margin-right: 0.3rem;
+        }
+
+        .badge-gen1 {
+            background: rgba(107, 114, 128, 0.15);
+            color: #9CA3AF;
+            border: 1px solid rgba(107, 114, 128, 0.25);
+        }
+
+        .badge-gen2 {
+            background: rgba(109, 40, 217, 0.15);
+            color: var(--accent1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .badge-gen3 {
+            background: rgba(167, 139, 250, 0.15);
+            color: var(--accent2);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+        }
+
+        .badge-sota {
+            background: rgba(167, 139, 250, 0.25);
+            color: var(--accent3);
+            border: 1px solid rgba(196, 181, 253, 0.5);
+            box-shadow: 0 0 6px rgba(167, 139, 250, 0.25);
+        }
+
+        .slide-footer {
+            padding: 0 3rem 0.9rem;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .footer-note {
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        .footer-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--accent1);
+            opacity: 0.4;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Background decorations -->
+<div class="bg-grid"></div>
+<div class="bg-glow-left"></div>
+<div class="bg-glow-right"></div>
+<!-- Header -->
+<div class="slide-header">
+<div>
+<h1>Core Architecture: <span class="accent">U-Net → DiT</span></h1>
+</div>
+<div class="header-tag"><i class="fas fa-code-branch" style="margin-right:0.4rem;"></i>Architectural Evolution</div>
+</div>
+<!-- Main Content -->
+<div class="slide-content">
+<!-- Gen 1: U-Net -->
+<div class="evolution-card card-gen1">
+<div class="era-badge">
+<span class="gen-label">Gen 1.0</span>
+<span class="era-period">2022 – 2023</span>
+</div>
+<div class="card-icon-row">
+<div class="tech-icon"><i class="fas fa-project-diagram"></i></div>
+<div>
+<div class="tech-title">3D U-Net</div>
+<div class="tech-subtitle">Encoder-Decoder Backbone</div>
+</div>
+</div>
+<div class="mechanism-box">
+<div class="mech-label">Core Mechanism</div>
+<div class="mech-value">Encoder-decoder + skip connections</div>
+</div>
+<div class="mechanism-box">
+<div class="mech-label">Temporal Handling</div>
+<div class="mech-value">Factorized 3D convolutions</div>
+</div>
+<div style="margin-bottom:0.5rem;">
+<div class="metric-row">
+<span class="metric-label">Scaling Efficiency</span>
+<span class="metric-value" style="color:#9CA3AF;">Low</span>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width:22%;"></div></div>
+</div>
+<div class="feature-list">
+<div class="feature-item"><i class="fas fa-circle"></i><span>Spatial inductive bias from convolutions</span></div>
+<div class="feature-item"><i class="fas fa-circle"></i><span>Limited context window per frame</span></div>
+<div style="margin-top:0.4rem;">
+<span class="model-badge badge-gen1"><i class="fas fa-film"></i>VideoLDM</span>
+<span class="model-badge badge-gen1">AnimateDiff</span>
+</div>
+</div>
+</div>
+<!-- Arrow 1 -->
+<div class="arrow-connector">
+<i class="fas fa-chevron-right"></i>
+</div>
+<!-- Gen 2: Hybrid -->
+<div class="evolution-card card-gen2">
+<div class="era-badge">
+<span class="gen-label">Gen 2.0</span>
+<span class="era-period">2023 – 2024</span>
+</div>
+<div class="card-icon-row">
+<div class="tech-icon"><i class="fas fa-layer-group"></i></div>
+<div>
+<div class="tech-title">Hybrid U-Net + Transformer</div>
+<div class="tech-subtitle">Factorized Attention</div>
+</div>
+</div>
+<div class="mechanism-box">
+<div class="mech-label">Core Mechanism</div>
+<div class="mech-value">Spatial conv + temporal attention</div>
+</div>
+<div class="mechanism-box">
+<div class="mech-label">Temporal Handling</div>
+<div class="mech-value">Cross-frame self-attention layers</div>
+</div>
+<div style="margin-bottom:0.5rem;">
+<div class="metric-row">
+<span class="metric-label">Scaling Efficiency</span>
+<span class="metric-value">Moderate</span>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width:55%;"></div></div>
+</div>
+<div class="feature-list">
+<div class="feature-item"><i class="fas fa-circle"></i><span>Better temporal coherence across frames</span></div>
+<div class="feature-item"><i class="fas fa-circle"></i><span>Transitional architecture, mixed paradigm</span></div>
+<div style="margin-top:0.4rem;">
+<span class="model-badge badge-gen2"><i class="fas fa-film"></i>SVD</span>
+<span class="model-badge badge-gen2">CogVideoX</span>
+</div>
+</div>
+</div>
+<!-- Arrow 2 -->
+<div class="arrow-connector">
+<i class="fas fa-chevron-right"></i>
+</div>
+<!-- Gen 3: Pure DiT -->
+<div class="evolution-card card-gen3">
+<div class="era-badge">
+<span class="gen-label">Gen 3.0</span>
+<span class="era-period">2025 – 2026</span>
+</div>
+<div class="card-icon-row">
+<div class="tech-icon"><i class="fas fa-atom"></i></div>
+<div>
+<div class="tech-title">Pure DiT</div>
+<div class="tech-subtitle">Diffusion Transformer</div>
+</div>
+</div>
+<div class="mechanism-box">
+<div class="mech-label">Core Mechanism</div>
+<div class="mech-value">Patchified latent tokens + full attention</div>
+</div>
+<div class="mechanism-box">
+<div class="mech-label">Temporal Handling</div>
+<div class="mech-value">3D full self-attention over all tokens</div>
+</div>
+<div style="margin-bottom:0.5rem;">
+<div class="metric-row">
+<span class="metric-label">Scaling Efficiency</span>
+<span class="metric-value">Power-Law</span>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width:95%;"></div></div>
+</div>
+<div class="feature-list">
+<div class="feature-item"><i class="fas fa-circle"></i><span>Quality improves predictably with compute</span></div>
+<div class="feature-item"><i class="fas fa-circle"></i><span>13B–14B params reach open-weight SOTA</span></div>
+<div style="margin-top:0.4rem;">
+<span class="model-badge badge-gen3">HunyuanVideo 13B</span>
+<span class="model-badge badge-sota"><i class="fas fa-trophy" style="font-size:0.55rem;"></i>Wan 2.1 14B</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<div class="slide-footer">
+<div class="footer-dot"></div>
+<span class="footer-note">Peebles &amp; Xie (2023) — DiT scaling laws · Presenc AI Open-Weight Leaderboard, May 2026</span>
+</div>
+</div>
+</body>
+</html>

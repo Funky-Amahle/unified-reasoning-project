@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>What is Video Diffusion?</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --bg-color: #0D0D1A;
+            --bg-secondary: #13132A;
+            --primary-color: #6D28D9;
+            --accent1: #8B5CF6;
+            --accent2: #A78BFA;
+            --accent3: #C4B5FD;
+            --text-color: #F5F0FF;
+            --text-secondary: #A89BC2;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--body-font), sans-serif;
+            font-size: var(--body-base-size);
+            color: var(--text-color);
+            background: var(--bg-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: row;
+            background: var(--bg-color);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Left: Image Section */
+        .image-section {
+            width: 42%;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .image-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: brightness(0.85) saturate(1.1);
+        }
+
+        .image-overlay-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to right,
+                rgba(13, 13, 26, 0.15) 0%,
+                rgba(109, 40, 217, 0.08) 60%,
+                rgba(13, 13, 26, 0.4) 100%
+            );
+            pointer-events: none;
+        }
+
+        .image-label {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            background: rgba(13, 13, 26, 0.75);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 6px;
+            padding: 0.4rem 0.9rem;
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.6);
+            color: var(--accent3);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Right: Content Section */
+        .content-section {
+            flex: 1;
+            padding: 44px 52px 40px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            background: var(--bg-color);
+        }
+
+        /* Subtle background pattern */
+        .content-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(109, 40, 217, 0.07) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .section-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.72);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent2);
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent1);
+            padding-left: 12px;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-title {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            font-weight: 800;
+            line-height: 1.05;
+            color: var(--text-color);
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-title .highlight {
+            color: var(--accent1);
+        }
+
+        .subtitle {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.82);
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            font-style: italic;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Concept Grid */
+        .concept-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .concept-item {
+            background: rgba(19, 19, 42, 0.8);
+            border: 1px solid rgba(139, 92, 246, 0.18);
+            border-radius: 10px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .concept-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--accent1), var(--accent2));
+            border-radius: 3px 0 0 3px;
+        }
+
+        .concept-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(109, 40, 217, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--accent2);
+            font-size: 1rem;
+            border: 1px solid rgba(139, 92, 246, 0.25);
+        }
+
+        .concept-body {
+            flex: 1;
+        }
+
+        .concept-heading {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.78);
+            font-weight: 700;
+            color: var(--accent2);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 3px;
+        }
+
+        .concept-text {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.78);
+            line-height: 1.5;
+            color: var(--text-color);
+        }
+
+        .concept-text .code-tag {
+            font-family: 'Courier New', monospace;
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent3);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        /* Quote / Source Box */
+        .quote-box {
+            position: relative;
+            padding: 14px 18px;
+            border-top: 1px solid rgba(139, 92, 246, 0.2);
+            z-index: 1;
+        }
+
+        .quote-text {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.72);
+            font-style: italic;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .quote-attribution {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.62);
+            color: var(--accent1);
+            margin-top: 5px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Decorative vertical accent line between panels */
+        .panel-divider {
+            position: absolute;
+            top: 0;
+            left: 42%;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(139, 92, 246, 0.4) 30%, rgba(139, 92, 246, 0.4) 70%, transparent);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Decorative glow dot */
+        .glow-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent1);
+            box-shadow: 0 0 12px 4px rgba(139, 92, 246, 0.6);
+            left: calc(42% - 4px);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 11;
+            pointer-events: none;
+        }
+
+        /* Bottom accent bar */
+        .bottom-accent {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 55%;
+            height: 3px;
+            background: linear-gradient(to left, transparent, var(--accent1) 60%, var(--primary-color));
+            pointer-events: none;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Panel divider -->
+<div class="panel-divider"></div>
+<div class="glow-dot"></div>
+<div class="bottom-accent"></div>
+<!-- Left: Image -->
+<div class="image-section">
+<img alt="Diffusion Denoising Process" src="https://yenra.com/ai/text-to-image/diffusion-denoising.png"/>
+<div class="image-overlay-gradient"></div>
+<div class="image-label">Diffusion Denoising Process</div>
+</div>
+<!-- Right: Content -->
+<div class="content-section">
+<p class="section-label">Core Concept</p>
+<h1 class="main-title">What is <span class="highlight">Video</span><br/>Diffusion?</h1>
+<p class="subtitle">Extending image diffusion to the temporal domain</p>
+<div class="concept-grid">
+<!-- Concept 1: Temporal Extension -->
+<div class="concept-item">
+<div class="concept-icon">
+<i class="fas fa-film"></i>
+</div>
+<div class="concept-body">
+<p class="concept-heading">Temporal Extension</p>
+<p class="concept-text">
+                        A video <span class="code-tag">V ∈ ℝ^{F×H×W×3}</span> requires not just pixel coherence but
+                        temporal consistency across all <span class="code-tag">F</span> frames — the core challenge beyond image diffusion.
+                    </p>
+</div>
+</div>
+<!-- Concept 2: Video VAE -->
+<div class="concept-item">
+<div class="concept-icon">
+<i class="fas fa-compress-arrows-alt"></i>
+</div>
+<div class="concept-body">
+<p class="concept-heading">Video VAE — Latent Compression</p>
+<p class="concept-text">
+<span class="code-tag">4× spatial</span> + <span class="code-tag">4× temporal</span> compression
+                        yields a <span class="code-tag">64× token reduction</span> — making high-resolution video generation computationally tractable.
+                    </p>
+</div>
+</div>
+<!-- Concept 3: Reverse Process -->
+<div class="concept-item">
+<div class="concept-icon">
+<i class="fas fa-undo-alt"></i>
+</div>
+<div class="concept-body">
+<p class="concept-heading">Forward &amp; Reverse Process</p>
+<p class="concept-text">
+                        Gaussian noise is added over <span class="code-tag">T</span> timesteps in the forward pass;
+                        a neural network learns to reverse this process, recovering coherent video from pure noise.
+                    </p>
+</div>
+</div>
+</div>
+<!-- Quote / Source -->
+<div class="quote-box">
+<p class="quote-text">
+                "Ho et al. (2022) first demonstrated video diffusion using a 3D U-Net backbone — the foundational architecture for modern video generation."
+            </p>
+<p class="quote-attribution">— Ho et al., Video Diffusion Models (2022)</p>
+</div>
+</div>
+</div>
+</body>
+</html>

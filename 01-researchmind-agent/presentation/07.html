@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+        :root {
+            --bg-color: #0A1628;
+            --bg-secondary: #0F2040;
+            --primary-color: #1E6FBF;
+            --accent1: #0EA5E9;
+            --accent2: #38BDF8;
+            --accent3: #7DD3FC;
+            --text-color: #F0F6FF;
+            --text-secondary: #94B8D8;
+            --heading-font: 'Space Grotesk', serif;
+            --body-font: 'DM Sans', serif;
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            font-family: var(--body-font);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            position: relative;
+        }
+
+        /* Subtle background pattern */
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle at 20% 50%, rgba(14, 165, 233, 0.04) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 20%, rgba(30, 111, 191, 0.06) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Top accent bar */
+        .top-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 40%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent1), transparent);
+            z-index: 10;
+        }
+
+        .slide-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            padding: 36px 56px 36px 56px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 24px;
+            border-bottom: 1px solid rgba(148, 184, 216, 0.15);
+            padding-bottom: 16px;
+        }
+
+        .main-title {
+            font-family: var(--heading-font);
+            font-size: var(--heading-base-size);
+            color: var(--text-color);
+            line-height: 1;
+            font-weight: 700;
+        }
+
+        .title-accent {
+            color: var(--accent1);
+        }
+
+        .header-tag {
+            font-family: var(--body-font);
+            font-size: 11px;
+            color: var(--text-secondary);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-tag::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent1);
+            box-shadow: 0 0 8px var(--accent1);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            flex: 1;
+            height: 0;
+        }
+
+        /* LEFT CARD — Image + stats */
+        .gallery-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: rgba(15, 32, 64, 0.7);
+            border: 1px solid rgba(14, 165, 233, 0.18);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .image-container {
+            height: 58%;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 40%, rgba(10, 22, 40, 0.85) 100%);
+        }
+
+        .image-label {
+            position: absolute;
+            bottom: 12px;
+            left: 16px;
+            font-family: var(--body-font);
+            font-size: 11px;
+            color: var(--accent2);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .card-content {
+            padding: 18px 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-family: var(--heading-font);
+            font-size: 1.05rem;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: var(--body-font);
+        }
+
+        .stat-pill.high {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #4ade80;
+        }
+
+        .stat-pill.medium {
+            background: rgba(234, 179, 8, 0.12);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            color: #facc15;
+        }
+
+        .stat-pill.low {
+            background: rgba(148, 184, 216, 0.08);
+            border: 1px solid rgba(148, 184, 216, 0.2);
+            color: var(--text-secondary);
+        }
+
+        .stat-pill i {
+            font-size: 9px;
+        }
+
+        .meta-row {
+            display: flex;
+            gap: 16px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .meta-item i {
+            color: var(--accent1);
+            font-size: 10px;
+        }
+
+        .sources-list {
+            border-top: 1px solid rgba(148, 184, 216, 0.12);
+            padding-top: 10px;
+        }
+
+        .sources-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
+        }
+
+        .source-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .source-tag {
+            padding: 3px 8px;
+            background: rgba(14, 165, 233, 0.08);
+            border: 1px solid rgba(14, 165, 233, 0.2);
+            border-radius: 3px;
+            font-size: 10px;
+            color: var(--accent2);
+            font-family: 'DM Mono', monospace;
+        }
+
+        /* RIGHT CARD — Terminal/UI mockup */
+        .terminal-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: rgba(8, 16, 32, 0.95);
+            border: 1px solid rgba(14, 165, 233, 0.25);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(14, 165, 233, 0.08);
+            border-bottom: 1px solid rgba(14, 165, 233, 0.2);
+        }
+
+        .terminal-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: #ff5f57; }
+        .terminal-dot.yellow { background: #febc2e; }
+        .terminal-dot.green { background: #28c840; }
+
+        .terminal-title {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-family: var(--body-font);
+            margin-left: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .terminal-body {
+            flex: 1;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .query-block {
+            background: rgba(14, 165, 233, 0.06);
+            border-left: 3px solid var(--accent1);
+            padding: 8px 12px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .query-label {
+            font-size: 9px;
+            color: var(--accent1);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 3px;
+        }
+
+        .query-text {
+            font-size: 12px;
+            color: var(--text-color);
+            font-style: italic;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            flex: 1;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 12px;
+            background: rgba(15, 32, 64, 0.6);
+            border: 1px solid rgba(148, 184, 216, 0.1);
+            border-radius: 4px;
+        }
+
+        .feature-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 11px;
+        }
+
+        .feature-icon.blue {
+            background: rgba(14, 165, 233, 0.15);
+            color: var(--accent1);
+        }
+
+        .feature-icon.green {
+            background: rgba(34, 197, 94, 0.12);
+            color: #4ade80;
+        }
+
+        .feature-icon.yellow {
+            background: rgba(234, 179, 8, 0.12);
+            color: #facc15;
+        }
+
+        .feature-icon.purple {
+            background: rgba(167, 139, 250, 0.12);
+            color: #a78bfa;
+        }
+
+        .feature-text {
+            flex: 1;
+        }
+
+        .feature-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-color);
+            font-family: var(--heading-font);
+            margin-bottom: 2px;
+        }
+
+        .feature-desc {
+            font-size: 10px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .terminal-footer {
+            padding: 10px 18px;
+            border-top: 1px solid rgba(148, 184, 216, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .exec-time {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            color: var(--accent2);
+        }
+
+        .exec-time i {
+            font-size: 9px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            border-radius: 20px;
+            font-size: 10px;
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #4ade80;
+            box-shadow: 0 0 6px #4ade80;
+        }
+    </style>
+</head>
+<body>
+<div class="top-accent"></div>
+<div class="slide-container">
+<div class="header-section">
+<div>
+<h1 class="main-title">Live <span class="title-accent">Demo</span> Output</h1>
+</div>
+<span class="header-tag">ResearchMind · Agents League 2026</span>
+</div>
+<div class="gallery-grid">
+<!-- LEFT CARD: Image + Stats -->
+<div class="gallery-card">
+<div class="image-container">
+<img alt="AI Research Assistant Workflow" src="https://6be7e0906f1487fecf0b9cbd301defd6.cdn.bubble.io/f1739705164363x266828294542683870/stable-diffusion-3.5-large-turbo"/>
+<div class="image-overlay"></div>
+<span class="image-label"><i class="fas fa-circle" style="color:#4ade80; font-size:7px; margin-right:5px;"></i>Pipeline Active</span>
+</div>
+<div class="card-content">
+<div class="card-title">Query: "AI Agent Frameworks in 2026"</div>
+<div class="stats-row">
+<div class="stat-pill high">
+<i class="fas fa-circle"></i>
+                            6 High Confidence
+                        </div>
+<div class="stat-pill medium">
+<i class="fas fa-circle"></i>
+                            2 Medium
+                        </div>
+<div class="stat-pill low">
+<i class="fas fa-circle"></i>
+                            0 Low
+                        </div>
+</div>
+<div class="meta-row">
+<div class="meta-item">
+<i class="fas fa-clock"></i>
+<span>~12s execution time</span>
+</div>
+<div class="meta-item">
+<i class="fas fa-file-alt"></i>
+<span>APA citation format</span>
+</div>
+</div>
+<div class="sources-list">
+<div class="sources-label">Sources Synthesized</div>
+<div class="source-tags">
+<span class="source-tag">MS Foundry</span>
+<span class="source-tag">LangGraph</span>
+<span class="source-tag">AutoGen</span>
+<span class="source-tag">CrewAI</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT CARD: Terminal/UI Mockup -->
+<div class="terminal-card">
+<div class="terminal-header">
+<div class="terminal-dot red"></div>
+<div class="terminal-dot yellow"></div>
+<div class="terminal-dot green"></div>
+<span class="terminal-title">ResearchMind — Streamlit UI · Output Panel</span>
+</div>
+<div class="terminal-body">
+<div class="query-block">
+<div class="query-label">Active Query</div>
+<div class="query-text">"What are the latest AI agent frameworks in 2026?"</div>
+</div>
+<div class="feature-list">
+<div class="feature-item">
+<div class="feature-icon blue">
+<i class="fas fa-satellite-dish"></i>
+</div>
+<div class="feature-text">
+<div class="feature-name">Real-time Agent Status Display</div>
+<div class="feature-desc">Live pipeline progress: Query → Search → Synthesize → Critic → Cite → Format agents shown in sequence.</div>
+</div>
+</div>
+<div class="feature-item">
+<div class="feature-icon purple">
+<i class="fas fa-align-left"></i>
+</div>
+<div class="feature-text">
+<div class="feature-name">Structured Markdown Report</div>
+<div class="feature-desc">Output rendered as clean Markdown with headings, summaries, and inline citations per section.</div>
+</div>
+</div>
+<div class="feature-item">
+<div class="feature-icon green">
+<i class="fas fa-shield-alt"></i>
+</div>
+<div class="feature-text">
+<div class="feature-name">Confidence Indicators per Claim</div>
+<div class="feature-desc">Each factual claim tagged High / Medium / Low by the Critic Agent after hallucination validation.</div>
+</div>
+</div>
+<div class="feature-item">
+<div class="feature-icon yellow">
+<i class="fas fa-book-open"></i>
+</div>
+<div class="feature-text">
+<div class="feature-name">Full Bibliography</div>
+<div class="feature-desc">Auto-generated APA reference list appended to every report with verified source URLs.</div>
+</div>
+</div>
+</div>
+</div>
+<div class="terminal-footer">
+<div class="exec-time">
+<i class="fas fa-bolt"></i>
+<span>Pipeline completed in ~12 seconds</span>
+</div>
+<div class="status-badge">
+<div class="status-dot"></div>
+                        Report Ready
+                    </div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

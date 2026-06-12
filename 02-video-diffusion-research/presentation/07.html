@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Open-Weight Model Comparison</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --bg-color: #0D0D1A;
+            --bg-secondary: #13132A;
+            --primary-color: #6D28D9;
+            --accent1: #8B5CF6;
+            --accent2: #A78BFA;
+            --accent3: #C4B5FD;
+            --text-color: #F5F0FF;
+            --text-secondary: #A89BC2;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--body-font), sans-serif;
+            font-size: var(--body-base-size);
+            color: var(--text-color);
+            background: var(--bg-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-color);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative background elements */
+        .bg-circle-1 {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(109,40,217,0.12) 0%, transparent 70%);
+            top: -100px;
+            right: -80px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-circle-2 {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(167,139,250,0.08) 0%, transparent 70%);
+            bottom: -60px;
+            left: 100px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .top-accent-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent2), transparent);
+            z-index: 10;
+        }
+
+        .slide-header {
+            padding: 1.6rem 3rem 0;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .slide-header h1 {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            color: var(--text-color);
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .slide-header h1 span {
+            color: var(--accent2);
+        }
+
+        .header-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(109,40,217,0.2);
+            border: 1px solid rgba(139,92,246,0.4);
+            border-radius: 20px;
+            padding: 0.35rem 1rem;
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.75rem;
+            color: var(--accent3);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .slide-subtitle {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.72);
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.25rem;
+            padding: 1.25rem 3rem 1.5rem;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        /* Evolution Cards */
+        .evolution-card {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(139,92,246,0.15);
+            border-radius: 14px;
+            padding: 1.25rem 1.25rem 1rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .evolution-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 14px 14px 0 0;
+        }
+
+        .card-best::before { background: linear-gradient(90deg, var(--accent2), var(--accent3)); }
+        .card-largest::before { background: linear-gradient(90deg, var(--primary-color), var(--accent1)); }
+        .card-fastest::before { background: linear-gradient(90deg, #7C3AED, var(--accent2)); }
+
+        .card-best { border-color: rgba(167,139,250,0.3); }
+        .card-largest { border-color: rgba(109,40,217,0.35); }
+        .card-fastest { border-color: rgba(139,92,246,0.25); }
+
+        /* Arrow connector */
+        .evolution-card:not(:last-child)::after {
+            content: '\f054';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: -1.0rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent1);
+            opacity: 0.35;
+            font-size: 1.1rem;
+            z-index: 20;
+        }
+
+        .era-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.85rem;
+        }
+
+        .gen-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+        }
+
+        .card-best .gen-label { color: var(--accent2); }
+        .card-largest .gen-label { color: var(--accent1); }
+        .card-fastest .gen-label { color: var(--accent3); }
+
+        .era-period {
+            font-family: var(--body-font), sans-serif;
+            font-size: 0.62rem;
+            padding: 0.18rem 0.55rem;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.05);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .card-icon-row {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .tech-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .card-best .tech-icon { background: rgba(167,139,250,0.15); color: var(--accent2); }
+        .card-largest .tech-icon { background: rgba(109,40,217,0.2); color: var(--accent1); }
+        .card-fastest .tech-icon { background: rgba(139,92,246,0.15); color: var(--accent3); }
+
+        .tech-title {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--heading-base-size) * 0.52);
+            font-weight: 700;
+            color: var(--text-color);
+            line-height: 1.15;
+        }
+
+        .tech-subtitle {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.68);
+            color: var(--text-secondary);
+            margin-top: 0.15rem;
+        }
+
+        .metric-box {
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            padding: 0.55rem 0.75rem;
+            border-left: 3px solid var(--primary-color);
+            margin-bottom: 0.45rem;
+        }
+
+        .card-best .metric-box { border-left-color: var(--accent2); }
+        .card-largest .metric-box { border-left-color: var(--accent1); }
+        .card-fastest .metric-box { border-left-color: var(--accent3); }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .metric-label {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.65);
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--heading-base-size) * 0.48);
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .card-best .metric-value { color: var(--accent2); }
+        .card-largest .metric-value { color: var(--accent1); }
+        .card-fastest .metric-value { color: var(--accent3); }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 3px;
+            margin-top: 0.35rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .card-best .progress-fill { background: linear-gradient(90deg, var(--accent2), var(--accent3)); }
+        .card-largest .progress-fill { background: linear-gradient(90deg, var(--primary-color), var(--accent1)); }
+        .card-fastest .progress-fill { background: linear-gradient(90deg, #7C3AED, var(--accent2)); }
+
+        .feature-list {
+            margin-top: auto;
+            padding-top: 0.7rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.68);
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+            line-height: 1.4;
+        }
+
+        .feature-item i {
+            margin-right: 0.45rem;
+            margin-top: 0.2rem;
+            font-size: 0.55rem;
+            flex-shrink: 0;
+        }
+
+        .card-best .feature-item i { color: var(--accent2); }
+        .card-largest .feature-item i { color: var(--accent1); }
+        .card-fastest .feature-item i { color: var(--accent3); }
+
+        .highlight-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-top: 0.5rem;
+        }
+
+        .card-best .highlight-tag { background: rgba(167,139,250,0.15); color: var(--accent2); border: 1px solid rgba(167,139,250,0.3); }
+        .card-largest .highlight-tag { background: rgba(109,40,217,0.2); color: var(--accent1); border: 1px solid rgba(109,40,217,0.4); }
+        .card-fastest .highlight-tag { background: rgba(139,92,246,0.15); color: var(--accent3); border: 1px solid rgba(139,92,246,0.3); }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="top-accent-bar"></div>
+<div class="bg-circle-1"></div>
+<div class="bg-circle-2"></div>
+<div class="slide-header">
+<div>
+<h1>Open-Weight Model <span>Comparison</span></h1>
+<p class="slide-subtitle">Leading open-source video diffusion models — May 2026 leaderboard</p>
+</div>
+<div class="header-badge">
+<i class="fas fa-trophy" style="color: var(--accent2); font-size: 0.75rem;"></i>
+                Presenc AI Leaderboard
+            </div>
+</div>
+<div class="slide-content">
+<!-- Card 1: Wan 2.1 14B — Best Quality -->
+<div class="evolution-card card-best">
+<div class="era-badge">
+<span class="gen-label">Best Quality</span>
+<span class="era-period">Apache 2.0</span>
+</div>
+<div class="card-icon-row">
+<div class="tech-icon"><i class="fas fa-star"></i></div>
+<div>
+<div class="tech-title">Wan 2.1</div>
+<div class="tech-subtitle">14B Parameters · Alibaba</div>
+</div>
+</div>
+<div class="metric-box">
+<div class="metric-header">
+<span class="metric-label">Max Resolution</span>
+<span class="metric-value">1080p</span>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
+</div>
+<div class="metric-box">
+<div class="metric-header">
+<span class="metric-label">Video Duration</span>
+<span class="metric-value">5s T2V</span>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width:75%;"></div></div>
+</div>
+<div class="metric-box">
+<div class="metric-header">
+<span class="metric-label">Modes</span>
+<span class="metric-value" style="font-size:0.9rem;">T2V · I2V · V2V</span>
+</div>
+</div>
+<div class="feature-list">
+<div class="feature-item"><i class="fas fa-circle"></i><span>Highest overall output quality on leaderboard</span></div>
+<div class="feature-item"><i class="fas fa-circle"></i><span>Fully commercial Apache 2.0 license</span></div>
+<div class="feature-item"><i class="fas fa-circle"></i><span>Supports text, image &amp; video conditioning</span></div>
+</div>
+<div class="highlight-tag"><i class="fas fa-crown"></i> #1 Overall</div>
+</div>
+<!-- Card 2: HunyuanVideo 13B — Largest / Strong Motion -->
+<div class="evolution-card card-largest">
+<div class="era-badge">
+<span class="gen-label">Strongest Motion</span>
+<span class="era-period">Hunyuan License</span>
+</div>
+<div class="card-icon-row">
+<div class="tech-icon"><i class="fas fa-film"></i></div>
+<div>
+<div class="tech-title">HunyuanVideo</div>
+<div class="tech-subtitle">~13B Parameters · Tencent</div>
+</div>
+</div>
+<div class="metric-box">
+<div class="metric-header">
+<span class="metric-label">Max Resolution</span>
+<span class="metric-value">1280×720</span>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width:85%;"></div></div>
+</div>
+<div class="metric-box">
+<div class="metric-header">
+<span class="metric-label">Model Size</span>
+<span class="metric-value">Largest</span>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
+</div>
+<div class="metric-box">
+<div class="metric-header">
+<span class="metric-label">Modes</span>
+<span class="metric-value" style="font-size:0.9rem;">T2V · I2V</span>
+</div>
+</div>
+<div class="feature-list">
+<div class="feature-item"><i class="fas fa-circle"></i><span>Best-in-class temporal motion coherence</span></div>
+<div class="feature-item"><i class="fas fa-circle"></i><span>Largest parameter count of open models</span></div>
+<div class="feature-item"><i class="fas fa-circle"></i><span>Community license — non-commercial use</span></div>
+</div>
+<div class="highlight-tag"><i class="fas fa-bolt"></i> Best Motion</div>
+</div>
+<!-- Card 3: LTX-Video 2B — Fastest -->
+<div class="evolution-card card-fastest">
+<div class="era-badge">
+<span class="gen-label">Fastest</span>
+<span class="era-period">Apache 2.0</span>
+</div>
+<div class="card-icon-row">
+<div class="tech-icon"><i class="fas fa-tachometer-alt"></i></div>
+<div>
+<div class="tech-title">LTX-Video</div>
+<div class="tech-subtitle">2B Parameters · Lightricks</div>
+</div>
+</div>
+<div class="metric-box">
+<div class="metric-header">
+<span class="metric-label">Generation Speed</span>
+<span class="metric-value">&lt;4s</span>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
+</div>
+<div class="metric-box">
+<div class="metric-header">
+<span class="metric-label">Hardware</span>
+<span class="metric-value" style="font-size:0.9rem;">H100 GPU</span>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width:60%;"></div></div>
+</div>
+<div class="metric-box">
+<div class="metric-header">
+<span class="metric-label">Model Size</span>
+<span class="metric-value">Lightest</span>
+</div>
+</div>
+<div class="feature-list">
+<div class="feature-item"><i class="fas fa-circle"></i><span>Real-time capable — under 4s on H100</span></div>
+<div class="feature-item"><i class="fas fa-circle"></i><span>Smallest footprint, easiest to deploy</span></div>
+<div class="feature-item"><i class="fas fa-circle"></i><span>Ideal for production pipelines &amp; iteration</span></div>
+</div>
+<div class="highlight-tag"><i class="fas fa-rocket"></i> Real-Time Ready</div>
+</div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Microsoft IQ Integration</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="/fonts/Space Grotesk/index.css" rel="stylesheet"/>
+<link href="/fonts/DM Sans/index.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --heading-base-size: 3.0rem;
+            --body-base-size: 1.3rem;
+            --bg-color: #0A1628;
+            --bg-secondary: #0F2040;
+            --primary-color: #1E6FBF;
+            --accent1: #0EA5E9;
+            --accent2: #38BDF8;
+            --accent3: #7DD3FC;
+            --text-color: #F0F6FF;
+            --text-secondary: #94B8D8;
+            --heading-font: 'Space Grotesk';
+            --body-font: 'DM Sans';
+            --warning-color: #F87171;
+            --warning-dim: #7F1D1D;
+            --success-color: #34D399;
+            --success-dim: #064E3B;
+        }
+
+        body {
+            font-family: var(--body-font), sans-serif;
+            font-size: var(--body-base-size);
+            color: var(--text-color);
+            background: var(--bg-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-color);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background decorative elements */
+        .bg-circle-1 {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(14,165,233,0.06) 0%, transparent 70%);
+            top: -100px;
+            right: -80px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-circle-2 {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(30,111,191,0.07) 0%, transparent 70%);
+            bottom: -60px;
+            left: -60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(14,165,233,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(14,165,233,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .slide-header {
+            padding: 1.75rem 3rem 0;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .slide-header h1 {
+            font-family: var(--heading-font), sans-serif;
+            font-size: var(--heading-base-size);
+            color: var(--text-color);
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .slide-header h1 span {
+            color: var(--accent1);
+        }
+
+        .header-underline {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent1), var(--accent2));
+            border-radius: 2px;
+            margin-top: 0.5rem;
+        }
+
+        .slide-subtitle {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.75);
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            padding: 1.25rem 3rem 1.75rem;
+            gap: 1.75rem;
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+            justify-content: center;
+        }
+
+        /* Columns */
+        .column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .column-left {
+            background: linear-gradient(160deg, rgba(127,29,29,0.18) 0%, rgba(15,32,64,0.7) 100%);
+            border-color: rgba(248,113,113,0.2);
+            box-shadow: 0 4px 24px rgba(248,113,113,0.06), inset 0 1px 0 rgba(248,113,113,0.1);
+        }
+
+        .column-right {
+            background: linear-gradient(160deg, rgba(6,78,59,0.2) 0%, rgba(15,32,64,0.7) 100%);
+            border-color: rgba(52,211,153,0.2);
+            box-shadow: 0 4px 24px rgba(14,165,233,0.08), inset 0 1px 0 rgba(52,211,153,0.1);
+        }
+
+        .column-header {
+            padding: 0.9rem 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: var(--heading-font), sans-serif;
+            font-size: calc(var(--heading-base-size) * 0.42);
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .column-left .column-header {
+            background: rgba(127,29,29,0.25);
+            color: var(--warning-color);
+            border-bottom-color: rgba(248,113,113,0.2);
+        }
+
+        .column-right .column-header {
+            background: rgba(6,78,59,0.25);
+            color: var(--success-color);
+            border-bottom-color: rgba(52,211,153,0.2);
+        }
+
+        .header-icon {
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .column-left .header-icon {
+            background: rgba(248,113,113,0.15);
+            color: var(--warning-color);
+            border: 1px solid rgba(248,113,113,0.3);
+        }
+
+        .column-right .header-icon {
+            background: rgba(52,211,153,0.15);
+            color: var(--success-color);
+            border: 1px solid rgba(52,211,153,0.3);
+        }
+
+        .column-content {
+            padding: 1rem 1.4rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.55rem;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.78);
+            line-height: 1.45;
+            padding: 0.6rem 0.85rem;
+            border-radius: 8px;
+        }
+
+        .column-left .list-item {
+            background: rgba(248,113,113,0.06);
+            border-left: 3px solid rgba(248,113,113,0.4);
+            color: #FCA5A5;
+        }
+
+        .column-right .list-item {
+            background: rgba(52,211,153,0.06);
+            border-left: 3px solid rgba(52,211,153,0.4);
+            color: #6EE7B7;
+        }
+
+        .list-item i {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            flex-shrink: 0;
+        }
+
+        .column-left .list-item i {
+            color: var(--warning-color);
+        }
+
+        .column-right .list-item i {
+            color: var(--success-color);
+        }
+
+        .list-item span {
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .list-item span strong {
+            font-weight: 600;
+        }
+
+        .column-left .list-item span strong {
+            color: var(--warning-color);
+        }
+
+        .column-right .list-item span strong {
+            color: var(--success-color);
+        }
+
+        /* Stat callout at bottom of each column */
+        .column-stat {
+            margin: 0 1.4rem 1rem;
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .column-left .column-stat {
+            background: rgba(248,113,113,0.1);
+            border: 1px solid rgba(248,113,113,0.2);
+        }
+
+        .column-right .column-stat {
+            background: rgba(52,211,153,0.1);
+            border: 1px solid rgba(52,211,153,0.2);
+        }
+
+        .stat-icon {
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .column-left .stat-icon { color: var(--warning-color); }
+        .column-right .stat-icon { color: var(--success-color); }
+
+        .stat-text {
+            font-family: var(--body-font), sans-serif;
+            font-size: calc(var(--body-base-size) * 0.72);
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+
+        .stat-text strong {
+            font-weight: 700;
+            display: block;
+            font-size: calc(var(--body-base-size) * 0.82);
+        }
+
+        .column-left .stat-text strong { color: var(--warning-color); }
+        .column-right .stat-text strong { color: var(--success-color); }
+
+        /* VS badge */
+        .vs-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 3rem;
+            position: relative;
+            z-index: 5;
+        }
+
+        .vs-badge {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            background: var(--bg-color);
+            border: 2px solid var(--accent1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--heading-font), sans-serif;
+            font-weight: 700;
+            color: var(--accent1);
+            font-size: 0.85rem;
+            box-shadow: 0 0 16px rgba(14,165,233,0.3), 0 0 32px rgba(14,165,233,0.1);
+            flex-shrink: 0;
+        }
+
+        /* Top accent bar */
+        .top-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent1), var(--accent2), transparent);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Decorative background -->
+<div class="top-accent"></div>
+<div class="bg-grid"></div>
+<div class="bg-circle-1"></div>
+<div class="bg-circle-2"></div>
+<!-- Header -->
+<div class="slide-header">
+<h1>Microsoft <span>IQ</span> Integration</h1>
+<div class="header-underline"></div>
+<p class="slide-subtitle">Foundry IQ · Agent Service · MCP — The Intelligence Layer</p>
+</div>
+<!-- Content -->
+<div class="slide-content">
+<!-- Left Column: Without Foundry IQ -->
+<div class="column column-left">
+<div class="column-header">
+<div class="header-icon"><i class="fas fa-times"></i></div>
+                    Without Foundry IQ
+                </div>
+<div class="column-content">
+<div class="list-item">
+<i class="fas fa-exclamation-triangle"></i>
+<span><strong>Hallucinations</strong> — agents generate unverified, fabricated responses with no grounding</span>
+</div>
+<div class="list-item">
+<i class="fas fa-unlink"></i>
+<span><strong>Unverified sources</strong> — no connection to trusted knowledge bases or enterprise data</span>
+</div>
+<div class="list-item">
+<i class="fas fa-random"></i>
+<span><strong>Isolated agents</strong> — no shared orchestration layer; agents operate independently without coordination</span>
+</div>
+<div class="list-item">
+<i class="fas fa-lock-open"></i>
+<span><strong>Manual tool integration</strong> — insecure, fragile connections to external tools and APIs</span>
+</div>
+<div class="list-item">
+<i class="fas fa-search-minus"></i>
+<span><strong>No semantic search</strong> — keyword-only retrieval misses contextual relevance and nuance</span>
+</div>
+</div>
+<div class="column-stat">
+<i class="fas fa-chart-line stat-icon"></i>
+<div class="stat-text">
+<strong>High Hallucination Rate</strong>
+                        Ungrounded responses erode user trust and research accuracy
+                    </div>
+</div>
+</div>
+<!-- VS Badge -->
+<div class="vs-wrapper">
+<div class="vs-badge">VS</div>
+</div>
+<!-- Right Column: With Foundry IQ -->
+<div class="column column-right">
+<div class="column-header">
+<div class="header-icon"><i class="fas fa-check"></i></div>
+                    With Foundry IQ
+                </div>
+<div class="column-content">
+<div class="list-item">
+<i class="fas fa-database"></i>
+<span><strong>Knowledge grounding</strong> — Foundry IQ connects agents to verified knowledge bases, eliminating hallucinations</span>
+</div>
+<div class="list-item">
+<i class="fas fa-search"></i>
+<span><strong>Semantic search</strong> — contextual retrieval surfaces the most relevant, accurate information for each query</span>
+</div>
+<div class="list-item">
+<i class="fas fa-project-diagram"></i>
+<span><strong>Foundry Agent Service</strong> — enterprise orchestration trusted by 80k+ customers and 80% of Fortune 500</span>
+</div>
+<div class="list-item">
+<i class="fas fa-shield-alt"></i>
+<span><strong>MCP secure integration</strong> — Model Context Protocol enables governed, secure tool and API connections</span>
+</div>
+<div class="list-item">
+<i class="fas fa-check-double"></i>
+<span><strong>Fully governed system</strong> — enterprise-ready, auditable, and compliant research pipeline end-to-end</span>
+</div>
+</div>
+<div class="column-stat">
+<i class="fas fa-building stat-icon"></i>
+<div class="stat-text">
+<strong>80% of Fortune 500 on Azure AI</strong>
+                        80k+ customers trust Foundry Agent Service for enterprise orchestration
+                    </div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>
